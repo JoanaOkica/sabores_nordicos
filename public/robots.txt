@@ -1,0 +1,14 @@
+# Maravilhas Nórdicas
+#
+# Everything is public and indexable except the personal reservation list,
+# which is a different page for every visitor and the same markup for a
+# crawler. The disallow is for clarity; those pages also carry a noindex.
+
+User-agent: *
+Allow: /
+Disallow: /lista
+Disallow: /en/list
+Disallow: /produtos.json
+Disallow: /en/produtos.json
+
+Sitemap: https://www.maravilhasnordicas.pt/sitemap-index.xml

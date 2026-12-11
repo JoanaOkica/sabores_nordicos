@@ -1,0 +1,76 @@
+---
+/**
+ * Availability, as a piece of data rather than a badge.
+ *
+ * Four states, four plain words, one dot of colour. The dot is a 7px square —
+ * not an icon from a library, not an emoji — because the only job here is to
+ * let the eye group a long list by state while scrolling.
+ */
+import type { Estado } from '../data/catalogo.ts';
+import type { Lang } from '../i18n/routes.ts';
+
+interface Props {
+  estado: Estado;
+  lang: Lang;
+  /** `inline` for a product card, `block` for the product page. */
+  variant?: 'inline' | 'block';
+}
+const { estado, lang, variant = 'inline' } = Astro.props;
+
+const LABEL: Record<Estado, Record<Lang, string>> = {
+  loja: { pt: 'Em loja', en: 'In store' },
+  catalogo: { pt: 'Normalmente em loja', en: 'Usually in store' },
+  encomenda: { pt: 'Sob encomenda', en: 'To order' },
+  esgotado: { pt: 'Esgotado', en: 'Out of stock' },
+};
+
+const HELP: Record<Estado, Record<Lang, string>> = {
+  loja: {
+    pt: 'Estava na prateleira na última actualização do catálogo.',
+    en: 'On the shelf at the last catalogue update.',
+  },
+  catalogo: {
+    pt: 'É um produto que temos habitualmente. Importamos em pequenas quantidades, por isso confirmamos o stock quando recebemos o seu pedido.',
+    en: 'Something we normally carry. We import in small quantities, so we confirm stock when your request comes in.',
+  },
+  encomenda: {
+    pt: 'Não temos agora. Pedimos na próxima importação — diga-nos e reservamos.',
+    en: 'Not in right now. We add it to the next import — tell us and we will set it aside.',
+  },
+  esgotado: {
+    pt: 'Sem data de reposição. Diga-nos e avisamos quando chegar.',
+    en: 'No restock date yet. Tell us and we will let you know when it arrives.',
+  },
+};
+
+const DOT: Record<Estado, string> = {
+  loja: 'bg-stock-in',
+  catalogo: 'bg-ink',
+  encomenda: 'bg-stock-order',
+  esgotado: 'bg-line',
+};
+
+const TEXT: Record<Estado, string> = {
+  loja: 'text-stock-in',
+  catalogo: 'text-muted',
+  encomenda: 'text-stock-order',
+  esgotado: 'text-muted',
+};
+---
+
+{
+  variant === 'inline' ? (
+    <p class={`flex items-center gap-1.5 text-xs ${TEXT[estado]}`}>
+      <span class={`size-[7px] shrink-0 ${DOT[estado]}`} aria-hidden="true"></span>
+      {LABEL[estado][lang]}
+    </p>
+  ) : (
+    <div class="border-line border-t pt-3">
+      <p class={`flex items-center gap-2 text-sm font-medium ${TEXT[estado]}`}>
+        <span class={`size-2 shrink-0 ${DOT[estado]}`} aria-hidden="true"></span>
+        {LABEL[estado][lang]}
+      </p>
+      <p class="text-muted mt-1.5 max-w-[42ch] text-sm">{HELP[estado][lang]}</p>
+    </div>
+  )
+}

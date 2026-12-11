@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { PRODUTOS } from '../../../data/catalogo.ts';
+import Produto from '../../../views/Produto.astro';
+
+export const getStaticPaths = (() =>
+  PRODUTOS.map((p) => ({ params: { sku: p.sku }, props: { produto: p } }))) satisfies GetStaticPaths;
+
+const { produto } = Astro.props;
+---
+
+<Produto lang="en" produto={produto} />

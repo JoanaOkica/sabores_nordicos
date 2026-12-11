@@ -1,0 +1,73 @@
+---
+import type { Lang } from '../i18n/routes.ts';
+import { SITE } from '../lib/site.mjs';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Path of this page, without origin, e.g. "/loja/conservas". */
+  canonicalPath: string;
+  /** Path of the same page in the other language. Null when there is none. */
+  altPath: string | null;
+  /** Set on thin or duplicated pages (the personal list) to keep them out of the index. */
+  noindex?: boolean | undefined;
+}
+const { lang, title, description, canonicalPath, altPath, noindex = false } = Astro.props;
+
+const origin = SITE.origin;
+const canonical = new URL(canonicalPath, origin).href;
+const altLang: Lang = lang === 'pt' ? 'en' : 'pt';
+const fullTitle = canonicalPath === '/' || canonicalPath === '/en' ? title : `${title} — ${SITE.name}`;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+
+{noindex && <meta name="robots" content="noindex, follow" />}
+
+{/* hreflang: both languages are equals, plus an x-default for everyone else. */}
+<link rel="alternate" hreflang={lang} href={canonical} />
+{altPath && <link rel="alternate" hreflang={altLang} href={new URL(altPath, origin).href} />}
+{altPath && <link rel="alternate" hreflang="x-default" href={new URL(lang === 'pt' ? canonicalPath : altPath, origin).href} />}
+
+{/* The two font files the first screen actually needs. Nothing else is
+    preloaded — a preload list longer than the critical path makes LCP worse. */}
+<link
+  rel="preload"
+  href="/fonts/public-sans-latin-wght-normal.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+<link
+  rel="preload"
+  href="/fonts/newsreader-latin-wght-normal.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={lang === 'pt' ? 'pt_PT' : 'en_GB'} />
+<meta name="twitter:card" content="summary" />
+
+{/* No og:image yet: there is no photograph of the shop in this repository, and
+    a stock image or a generated one is worse than none. Add
+    /public/og/loja.jpg (1200x630, a real photograph) and wire it here. */}
+
+<meta name="theme-color" content="#fbfaf7" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+{/* No apple-touch-icon yet: it needs a real 180x180 PNG of the shop's mark,
+    which does not exist until the identity work is done. A <link> to a missing
+    file is a 404 on every page load, so it is simply absent. */}
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="alternate" type="application/rss+xml" title={`${SITE.name} — Receitas`} href="/receitas/rss.xml" />

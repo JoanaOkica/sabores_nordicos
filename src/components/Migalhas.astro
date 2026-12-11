@@ -1,0 +1,47 @@
+---
+/**
+ * Breadcrumbs, plus the BreadcrumbList that makes them show up under the
+ * search result. Rendered as a real <nav> with an ordered list, because that
+ * is what it is.
+ */
+import type { Lang } from '../i18n/routes.ts';
+import { SITE } from '../lib/site.mjs';
+import JsonLd from './JsonLd.astro';
+
+interface Props {
+  lang: Lang;
+  trilho: { label: string; href?: string }[];
+}
+const { lang, trilho } = Astro.props;
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trilho.map((item, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: item.label,
+    ...(item.href ? { item: new URL(item.href, SITE.origin).href } : {}),
+  })),
+};
+---
+
+<nav aria-label={lang === 'pt' ? 'Caminho' : 'Breadcrumb'} class="text-muted text-xs">
+  <ol class="flex flex-wrap items-center gap-x-2">
+    {
+      trilho.map((item, i) => (
+        <li class="flex items-center gap-2">
+          {i > 0 && <span aria-hidden="true">/</span>}
+          {item.href ? (
+            <a href={item.href} class="hover:text-ink no-underline hover:underline">
+              {item.label}
+            </a>
+          ) : (
+            <span aria-current="page">{item.label}</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+<JsonLd data={jsonld} />

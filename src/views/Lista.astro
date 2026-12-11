@@ -1,0 +1,125 @@
+---
+/**
+ * The reservation list.
+ *
+ * noindex: it is a different page for every visitor and identical markup for
+ * the crawler. There is nothing here to rank and plenty to confuse.
+ */
+import type { Lang } from '../i18n/routes.ts';
+import { path } from '../i18n/routes.ts';
+import { useT } from '../i18n/ui.ts';
+import { SITE } from '../lib/site.mjs';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const outra: Lang = lang === 'pt' ? 'en' : 'pt';
+
+const fonte = lang === 'pt' ? '/produtos.json' : '/en/produtos.json';
+
+const PASSOS =
+  lang === 'pt'
+    ? [
+        'Junta à lista o que quiser, à medida que anda pelo catálogo.',
+        'Envia-nos a lista por WhatsApp ou por email, com um clique.',
+        'Respondemos a dizer o que há, o que está sob encomenda e quanto é.',
+        'Combinamos quando passa pela loja. Paga-se na loja, não aqui.',
+      ]
+    : [
+        'Add whatever you want to the list as you go through the catalogue.',
+        'Send us the list on WhatsApp or by e-mail, in one click.',
+        'We reply with what is in, what has to be ordered and what it costs.',
+        'We agree when you come by. You pay in the shop, not here.',
+      ];
+---
+
+<Base
+  lang={lang}
+  title={t('list.title')}
+  description={t('list.disclaimer')}
+  canonicalPath={path('lista', lang)}
+  altPath={path('lista', outra)}
+  noindex
+>
+  <div class="mx-auto max-w-(--container-page) px-4 py-10 md:px-6 md:py-14">
+    <div class="grid gap-10 md:grid-cols-12">
+      <div class="md:col-span-7">
+        <h1 class="text-4xl">{t('list.title')}</h1>
+        <p class="text-muted mt-3 max-w-[62ch]">{t('list.disclaimer')}</p>
+
+        <ul data-lista-itens class="mt-8"></ul>
+
+        <div data-lista-vazia hidden class="border-line mt-8 border-t py-12">
+          <p class="max-w-[56ch] text-lg">{t('list.empty')}</p>
+          <a href={path('loja', lang)} class="text-falun mt-4 inline-block underline-offset-4">
+            {t('list.goToShop')}
+          </a>
+        </div>
+
+        <div data-lista-acoes hidden class="mt-8">
+          <label for="lista-nota" class="mb-1.5 block text-sm font-medium">{t('list.note')}</label>
+          <textarea
+            id="lista-nota"
+            data-lista-nota
+            rows="3"
+            maxlength="500"
+            placeholder={t('list.notePlaceholder')}
+            class="border-line bg-paper focus:border-ink w-full max-w-prose border px-3 py-2.5 text-base"
+          ></textarea>
+
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a
+              data-lista-whatsapp
+              href={`https://wa.me/${SITE.whatsapp}`}
+              rel="noopener noreferrer"
+              target="_blank"
+              class="bg-ink text-paper hover:bg-falun px-5 py-3 text-base no-underline transition-colors duration-100"
+            >
+              {t('list.send')}
+            </a>
+            <a
+              data-lista-email
+              href={`mailto:${SITE.email}`}
+              class="border-line hover:border-ink border px-5 py-3 text-base no-underline"
+            >
+              {t('list.sendEmail')}
+            </a>
+            <button
+              type="button"
+              data-lista-limpar
+              class="text-muted hover:text-falun cursor-pointer text-sm underline"
+            >
+              {t('list.clear')}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="bg-surface border-line md:col-span-4 md:col-start-9 border p-6 h-fit">
+        <h2 class="font-display text-xl">{t('list.howItWorks')}</h2>
+        <ol class="mt-4 space-y-3 text-sm">
+          {
+            PASSOS.map((p, i) => (
+              <li class="flex gap-3">
+                <span class="text-muted tnum shrink-0">{i + 1}.</span>
+                <span>{p}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="border-line text-muted mt-5 border-t pt-4 text-xs">
+          {
+            lang === 'pt'
+              ? 'A lista fica guardada no seu navegador, neste dispositivo. Não a vemos até nos enviar.'
+              : 'The list is stored in your browser, on this device. We do not see it until you send it.'
+          }
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <span data-lista-fonte={fonte} hidden></span>
+</Base>

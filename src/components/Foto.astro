@@ -1,0 +1,69 @@
+---
+/**
+ * A product photograph, or an honest admission that there is not one yet.
+ *
+ * Drop a file at src/assets/products/<sku>.jpg and it appears here, resized
+ * and converted to AVIF/WebP at build time. Until then the slot renders a
+ * plain placard. No stock photography, no generated images, no "coming soon"
+ * illustration: the brief is explicit that every image on this site is a real
+ * photograph taken in this shop, and an empty slot is a to-do list the client
+ * can see rather than a lie the client cannot.
+ */
+import { Image } from 'astro:assets';
+import type { Produto } from '../data/catalogo.ts';
+import type { Lang } from '../i18n/routes.ts';
+import { useT } from '../i18n/ui.ts';
+import { nomeProduto } from '../data/catalogo.ts';
+
+interface Props {
+  produto: Produto;
+  lang: Lang;
+  /** Rendered width in CSS pixels at the largest breakpoint it is shown at. */
+  width: number;
+  sizes: string;
+  priority?: boolean;
+  class?: string;
+}
+const { produto, lang, width, sizes, priority = false, class: klass = '' } = Astro.props;
+const t = useT(lang);
+
+const FICHEIROS = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/products/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true },
+);
+
+const entry = Object.entries(FICHEIROS).find(([p]) => {
+  const file = p.split('/').pop() ?? '';
+  return file.slice(0, file.lastIndexOf('.')) === produto.sku;
+});
+
+const img = entry?.[1].default;
+const alt = `${produto.nomeOriginal} — ${nomeProduto(produto, lang)}`;
+---
+
+<div class={`bg-surface relative aspect-[4/5] overflow-hidden ${klass}`}>
+  {
+    img ? (
+      <Image
+        src={img}
+        alt={alt}
+        widths={[width, width * 2]}
+        sizes={sizes}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : 'auto'}
+        decoding={priority ? 'sync' : 'async'}
+        format="avif"
+        quality={72}
+        class="size-full object-cover"
+      />
+    ) : (
+      <div class="absolute inset-0 flex items-end p-3">
+        <p class="text-muted text-xs">{t('product.photoPending')}</p>
+        <span
+          class="border-line pointer-events-none absolute inset-2 border border-dashed"
+          aria-hidden="true"
+        />
+      </div>
+    )
+  }
+</div>

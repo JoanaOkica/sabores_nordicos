@@ -1,0 +1,9 @@
+# If you have found a security problem with this website, please tell us.
+# We are a two-person grocery, not a security team — a plain e-mail in
+# Portuguese, English or Swedish is fine, and we would rather hear it from you
+# than from a customer.
+
+Contact: mailto:maravilhasnordicas@hotmail.com
+Preferred-Languages: pt, en, sv
+Canonical: https://www.maravilhasnordicas.pt/.well-known/security.txt
+Expires: 2027-12-31T23:59:59.000Z

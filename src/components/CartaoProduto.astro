@@ -1,0 +1,73 @@
+---
+/**
+ * Product card.
+ *
+ * Photograph, original name, translated name, category, price, availability,
+ * one discreet button. The brief says "nada mais" and means it — every extra
+ * line in a card multiplies across sixty of them and turns a catalogue into
+ * noise.
+ */
+import type { Produto } from '../data/catalogo.ts';
+import type { Lang } from '../i18n/routes.ts';
+import { nomeProduto } from '../data/catalogo.ts';
+import { categoriaById } from '../data/categorias.ts';
+import { categoriaName } from '../data/categorias.ts';
+import { produtoPath } from '../i18n/routes.ts';
+import Foto from './Foto.astro';
+import Preco from './Preco.astro';
+import Disponibilidade from './Disponibilidade.astro';
+import BotaoLista from './BotaoLista.astro';
+
+interface Props {
+  produto: Produto;
+  lang: Lang;
+  priority?: boolean;
+}
+const { produto, lang, priority = false } = Astro.props;
+
+const categoria = categoriaById(produto.categoria);
+const nome = nomeProduto(produto, lang);
+const href = produtoPath(produto.sku, lang);
+const traduzido = nome.toLowerCase() !== produto.nomeOriginal.toLowerCase();
+---
+
+<article class="group flex flex-col" data-sku={produto.sku}>
+  <a href={href} class="block no-underline" tabindex="-1" aria-hidden="true">
+    <Foto
+      produto={produto}
+      lang={lang}
+      width={320}
+      sizes="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 45vw"
+      priority={priority}
+    />
+  </a>
+
+  <div class="mt-3 flex flex-1 flex-col gap-1">
+    <h3 class="text-base leading-snug">
+      <a href={href} class="group-hover:decoration-ink no-underline hover:underline">
+        {produto.nomeOriginal}
+      </a>
+    </h3>
+    {traduzido && <p class="text-muted -mt-0.5 text-sm">{nome}</p>}
+    {
+      categoria && (
+        <p class="text-muted text-xs">{categoriaName(categoria, lang)}</p>
+      )
+    }
+
+    <div class="mt-auto pt-2">
+      <Preco produto={produto} lang={lang} />
+      <div class="mt-1.5">
+        <Disponibilidade estado={produto.estado} lang={lang} />
+      </div>
+    </div>
+
+    {
+      produto.estado !== 'esgotado' && (
+        <div class="pt-2.5">
+          <BotaoLista produto={produto} lang={lang} />
+        </div>
+      )
+    }
+  </div>
+</article>

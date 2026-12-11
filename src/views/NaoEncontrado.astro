@@ -1,0 +1,63 @@
+---
+/**
+ * 404.
+ *
+ * Written in the brand's voice, as the brief asks, and useful: the old
+ * WordPress site put every product in a blog post, so a fair number of
+ * inbound links will land here. Rather than apologise, send people to the
+ * categories.
+ */
+import type { Lang } from '../i18n/routes.ts';
+import { path, categoriaPath } from '../i18n/routes.ts';
+import { useT } from '../i18n/ui.ts';
+import { CATEGORIAS, categoriaName } from '../data/categorias.ts';
+import { SITE } from '../lib/site.mjs';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<Base
+  lang={lang}
+  title={t('error.404.title')}
+  description={t('error.404.body')}
+  canonicalPath={lang === 'pt' ? '/404' : '/en/404'}
+  altPath={null}
+  noindex
+>
+  <div class="mx-auto max-w-(--container-page) px-4 py-16 md:px-6 md:py-24">
+    <div class="grid gap-10 md:grid-cols-12">
+      <div class="md:col-span-6">
+        <h1 class="text-4xl md:text-5xl">{t('error.404.title')}</h1>
+        <p class="mt-5 max-w-[52ch] text-lg">{t('error.404.body')}</p>
+        <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+          <a href={path('loja', lang)} class="text-falun underline-offset-4">{t('error.404.cta')}</a>
+          <a href={path('home', lang)} class="underline-offset-4">
+            {lang === 'pt' ? 'Página inicial' : 'Home page'}
+          </a>
+          <a href={`tel:${SITE.phone}`} class="tnum underline-offset-4">{SITE.phoneDisplay}</a>
+        </p>
+      </div>
+      <nav aria-label={t('catalog.categories')} class="md:col-span-5 md:col-start-8">
+        <h2 class="border-line text-muted border-b pb-2 text-xs font-medium">
+          {t('catalog.categories')}
+        </h2>
+        <ul class="mt-3 columns-2 gap-6 text-sm">
+          {
+            CATEGORIAS.map((c) => (
+              <li class="mb-2">
+                <a href={categoriaPath(c, lang)} class="hover:text-falun no-underline hover:underline">
+                  {categoriaName(c, lang)}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+</Base>

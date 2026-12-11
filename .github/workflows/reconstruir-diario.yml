@@ -1,0 +1,47 @@
+name: Reconstruir diariamente
+
+# Why a static site needs a clock.
+#
+# Promotions in data/catalogo.csv have an end date, and the "is this offer
+# still running?" decision is made at build time. A site that is only built
+# when someone edits it would keep showing a price that expired in March — and
+# in Portugal an advertised price is an offer the shop can be held to.
+#
+# So: one rebuild a night. It costs nothing and it removes an entire class of
+# "the website still says…" conversation.
+#
+# Setup (once):
+#   1. Cloudflare dashboard → Workers & Pages → the project → Settings →
+#      Builds → Deploy hooks → create one, named "cron".
+#   2. Copy the URL into this repository: Settings → Secrets and variables →
+#      Actions → New repository secret, named CLOUDFLARE_DEPLOY_HOOK.
+#   The URL is a password: anyone who has it can trigger a deploy. It is never
+#   printed by this workflow.
+
+on:
+  schedule:
+    # 04:12 UTC. Off the hour on purpose: every cron in the world fires at :00.
+    - cron: '12 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reconstruir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pedir novo build à Cloudflare
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "CLOUDFLARE_DEPLOY_HOOK não está definido. Ver o cabeçalho deste ficheiro."
+            exit 1
+          fi
+          codigo=$(curl --silent --show-error --fail-with-body \
+                        --retry 3 --retry-delay 10 --max-time 30 \
+                        --output /dev/null --write-out '%{http_code}' \
+                        -X POST "$HOOK")
+          echo "Cloudflare respondeu $codigo"

@@ -1,0 +1,56 @@
+# Redirects from the old WordPress.com site.
+#
+# WordPress.com used dated permalinks (/YYYY/MM/DD/slug/), so every inbound
+# link, every Google result and every Instagram bio link from the last five
+# years points at a path that no longer exists. Those links are an asset: they
+# carry whatever authority the old site accumulated. A 404 throws it away; a
+# 301 passes it on.
+#
+# The patterns below are a safety net that catches the WordPress URL shapes
+# wholesale. The specific, product-by-product map goes above them, and it can
+# only be written once the old sitemap has been crawled — see
+# docs/MIGRACAO-WORDPRESS.md, step 2. Until then, a visitor who clicks a
+# three-year-old link lands on the catalogue rather than on nothing.
+#
+# Format: /from  /to  status
+
+# ── 1. Specific products from the old site (fill from the crawl) ─────────────
+# /2023/05/14/kalles-kaviar/        /produto/smorgaskaviar    301
+# /2023/02/02/kottbullar/           /produto/kottbullar       301
+
+# ── 2. WordPress URL shapes ──────────────────────────────────────────────────
+/2021/*                 /loja                 301
+/2022/*                 /loja                 301
+/2023/*                 /loja                 301
+/2024/*                 /loja                 301
+/2025/*                 /loja                 301
+/2026/*                 /loja                 301
+/category/*             /loja                 301
+/tag/*                  /loja                 301
+/author/*               /sobre                301
+/archives/*             /loja                 301
+/page/*                 /loja                 301
+/feed                   /receitas/rss.xml     301
+/feed/*                 /receitas/rss.xml     301
+/comments/feed          /receitas/rss.xml     301
+
+# WordPress endpoints that do not exist here. Answer once, clearly, instead of
+# letting a scanner walk the whole tree looking for an admin panel.
+/wp-admin/*             /404                  410
+/wp-login.php           /404                  410
+/xmlrpc.php             /404                  410
+/wp-content/*           /404                  410
+/wp-includes/*          /404                  410
+/wp-json/*              /404                  410
+
+# ── 3. Pages the old site had under different names ──────────────────────────
+/about                  /sobre                301
+/about-us               /sobre                301
+/contact                /contactos            301
+/contacts               /contactos            301
+/shop                   /loja                 301
+/products               /loja                 301
+/produtos               /loja                 301
+/recipes                /receitas             301
+/hampers                /cabazes              301
+/visit                  /visitar              301

@@ -1,0 +1,42 @@
+---
+/**
+ * "Add to list".
+ *
+ * Renders hidden and is revealed by src/scripts/lista.ts once it has loaded.
+ * A visitor without JavaScript therefore never sees a button that cannot work
+ * — they get the phone number, the WhatsApp link and the e-mail address, which
+ * are on every page anyway.
+ *
+ * Note what is NOT in the markup: no product name, no price. The only thing
+ * this button hands to the client script is the sku, and the only thing the
+ * browser stores is a list of skus. Names and prices are read back from a
+ * build-generated JSON file, so nothing a visitor can edit in devtools ever
+ * becomes text on the page. See src/scripts/lista.ts.
+ */
+import type { Produto } from '../data/catalogo.ts';
+import type { Lang } from '../i18n/routes.ts';
+import { useT } from '../i18n/ui.ts';
+
+interface Props {
+  produto: Produto;
+  lang: Lang;
+  size?: 'sm' | 'lg';
+}
+const { produto, lang, size = 'sm' } = Astro.props;
+const t = useT(lang);
+---
+
+<button
+  type="button"
+  hidden
+  data-lista-add={produto.sku}
+  aria-pressed="false"
+  data-label-add={t('list.add')}
+  data-label-added={t('list.added')}
+  class:list={[
+    'border-line hover:border-ink hover:bg-surface aria-pressed:border-falun aria-pressed:text-falun cursor-pointer border transition-colors duration-100',
+    size === 'lg' ? 'px-5 py-3 text-base' : 'px-3 py-2 text-xs',
+  ]}
+>
+  <span data-lista-label>{t('list.add')}</span>
+</button>

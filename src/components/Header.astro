@@ -1,0 +1,190 @@
+---
+/**
+ * Header.
+ *
+ * Three bands, each earning its place:
+ *   1. a thin utility strip with the address, the hours and the phone — the
+ *      brief's third audience (a visitor on the Linha de Cascais) needs those
+ *      three facts in three seconds, and they should not have to scroll;
+ *   2. the wordmark, the primary navigation and the list;
+ *   3. the categories, which are the spine of a shop site.
+ *
+ * Nothing here is centred and the three bands are deliberately different
+ * heights. The mobile menu is a native <details> element: no JavaScript, so it
+ * works before the bundle loads and it cannot be broken by a Content-Security
+ * Policy.
+ */
+import type { Lang } from '../i18n/routes.ts';
+import { path, categoriaPath } from '../i18n/routes.ts';
+import { useT } from '../i18n/ui.ts';
+import { CATEGORIAS, categoriaName } from '../data/categorias.ts';
+import { SITE } from '../lib/site.mjs';
+import { linhasHorario } from '../lib/horario.ts';
+
+interface Props {
+  lang: Lang;
+  altPath: string | null;
+  /** Current top-level section, for the active state. */
+  secao?: string | undefined;
+  temPromocoes: boolean;
+}
+const { lang, altPath, secao, temPromocoes } = Astro.props;
+const t = useT(lang);
+
+const resumoHorario = linhasHorario(lang)[0];
+
+const principal = [
+  { key: 'loja', href: path('loja', lang), label: t('nav.loja') },
+  { key: 'cabazes', href: path('cabazes', lang), label: t('nav.cabazes') },
+  { key: 'receitas', href: path('receitas', lang), label: t('nav.receitas') },
+  { key: 'sobre', href: path('sobre', lang), label: t('nav.sobre') },
+  { key: 'visitar', href: path('visitar', lang), label: t('nav.visitar') },
+] as const;
+---
+
+<header class="border-line border-b">
+  <!-- 1. Utility strip -->
+  <div class="bg-surface border-line border-b">
+    <div class="mx-auto flex max-w-(--container-page) flex-wrap items-center gap-x-5 gap-y-1 px-4 py-1.5 text-xs md:px-6">
+      <p class="text-muted hidden sm:block">
+        {SITE.address.street}, {SITE.address.postalCode} {SITE.address.locality}
+      </p>
+      {
+        resumoHorario?.horas && (
+          <p class="text-muted tnum hidden md:block">
+            {resumoHorario.dias} {resumoHorario.horas}
+          </p>
+        )
+      }
+      <a href={`tel:${SITE.phone}`} class="tnum hover:text-falun">{SITE.phoneDisplay}</a>
+      <div class="ml-auto flex items-center gap-4">
+        <a
+          href={`https://www.instagram.com/${SITE.instagram}/`}
+          rel="noopener noreferrer me"
+          target="_blank"
+          class="text-muted hover:text-falun hidden sm:inline">@{SITE.instagram}</a
+        >
+        {
+          altPath && (
+            <a href={altPath} hreflang={lang === 'pt' ? 'en' : 'pt'} aria-label={t('lang.switchLabel')} class="hover:text-falun">
+              {t('lang.switch')}
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Wordmark + primary nav -->
+  <div class="mx-auto flex max-w-(--container-page) items-center gap-8 px-4 py-4 md:px-6 md:py-5">
+    <a href={path('home', lang)} class="shrink-0 no-underline">
+      <span class="font-display block text-xl leading-none tracking-tight md:text-2xl">
+        Maravilhas Nórdicas
+      </span>
+      <span class="text-muted mt-1 hidden text-[11px] tracking-wide md:block">
+        {t('site.tagline')} · {SITE.founded.slice(0, 4)}
+      </span>
+    </a>
+
+    <nav aria-label={t('nav.menu')} class="hidden md:block">
+      <ul class="flex items-center gap-6 text-base">
+        {
+          principal.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={secao === item.key ? 'page' : undefined}
+                class="aria-[current=page]:decoration-falun hover:decoration-ink no-underline aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4 hover:underline"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="ml-auto flex items-center gap-3">
+      <a
+        href={path('lista', lang)}
+        class="border-line hover:border-ink hidden border px-3 py-2 text-sm no-underline md:inline-block"
+      >
+        {t('list.open')}<span class="tnum" data-lista-contador-wrap hidden>
+          &nbsp;(<span data-lista-contador>0</span>)</span
+        >
+      </a>
+
+      <details class="relative md:hidden" data-menu>
+        <summary
+          class="border-line hover:border-ink flex cursor-pointer list-none items-center gap-2 border px-3 py-2 text-sm [&::-webkit-details-marker]:hidden"
+        >
+          {t('nav.menu')}
+        </summary>
+        <nav
+          aria-label={t('nav.menu')}
+          class="border-line bg-paper absolute right-0 z-20 mt-2 w-64 border p-4"
+        >
+          <ul class="space-y-3 text-base">
+            {
+              principal.map((item) => (
+                <li>
+                  <a href={item.href} class="no-underline">
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li class="border-line border-t pt-3">
+              <a href={path('lista', lang)} class="no-underline">{t('list.title')}</a>
+            </li>
+            <li>
+              <a href={path('contactos', lang)} class="no-underline">{t('nav.contactos')}</a>
+            </li>
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+
+  <!-- 3. Categories -->
+  <div class="border-line bg-paper border-t">
+    <div class="mx-auto max-w-(--container-page) px-4 md:px-6">
+      <nav aria-label={t('catalog.categories')}>
+        <ul
+          class="scrollbar-none -mx-4 flex gap-x-5 gap-y-1 overflow-x-auto px-4 py-2.5 text-sm whitespace-nowrap md:mx-0 md:flex-wrap md:px-0 md:whitespace-normal"
+        >
+          <li>
+            <a
+              href={path('loja', lang)}
+              class="text-muted hover:text-ink no-underline hover:underline"
+            >
+              {t('catalog.all')}
+            </a>
+          </li>
+          {
+            CATEGORIAS.map((c) => (
+              <li>
+                <a
+                  href={categoriaPath(c, lang)}
+                  aria-current={secao === `cat:${c.id}` ? 'page' : undefined}
+                  class="text-muted hover:text-ink aria-[current=page]:text-falun no-underline hover:underline aria-[current=page]:font-medium"
+                >
+                  {categoriaName(c, lang)}
+                </a>
+              </li>
+            ))
+          }
+          {
+            temPromocoes && (
+              <li>
+                <a href={path('promocoes', lang)} class="text-falun font-medium no-underline hover:underline">
+                  {t('nav.promocoes')}
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>

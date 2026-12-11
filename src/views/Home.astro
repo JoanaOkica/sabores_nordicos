@@ -1,0 +1,309 @@
+---
+/**
+ * Home.
+ *
+ * Seven blocks, every one of them backed by something that is actually true of
+ * this shop. No statistics counter, no testimonials, no three identical cards
+ * with an icon, and no centred hero with two buttons — the opening is an
+ * asymmetric 7/4 split, because the second most useful thing on this page is
+ * the address and the opening hours, not a slogan.
+ */
+import type { Lang } from '../i18n/routes.ts';
+import { path, categoriaPath, receitaPath } from '../i18n/routes.ts';
+import { useT } from '../i18n/ui.ts';
+import { SITE } from '../lib/site.mjs';
+import { CATEGORIAS, categoriaName, categoriaBlurb } from '../data/categorias.ts';
+import { destaques, contarPorCategoria, promocoesAtivas } from '../data/catalogo.ts';
+import { RECEITAS, receitaSlug, receitaTitulo, receitaResumo, receitaTempo } from '../data/receitas.ts';
+import { horarioSchema } from '../lib/horario.ts';
+import Base from '../layouts/Base.astro';
+import Secao from '../components/Secao.astro';
+import CartaoProduto from '../components/CartaoProduto.astro';
+import Horario from '../components/Horario.astro';
+import JsonLd from '../components/JsonLd.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const contagens = contarPorCategoria();
+const emDestaque = destaques();
+const promos = promocoesAtivas();
+const receita = RECEITAS.find((r) => r.destaque) ?? RECEITAS[0];
+
+const canonicalPath = path('home', lang);
+const altPath = path('home', lang === 'pt' ? 'en' : 'pt');
+
+const COPY = {
+  pt: {
+    h1: 'A primeira loja de produtos nórdicos em Portugal',
+    lead: 'Mercearia sueca, dinamarquesa, norueguesa e finlandesa na Parede, em Cascais. Abrimos em Abril de 2021, numa banca no Mercado de Algés, porque não havia nada parecido no país — e porque faltava a comida de casa a uma de nós.',
+    lead2:
+      'Importamos em pequenas quantidades e sabemos o que vendemos: traduzimos rótulos, explicamos como se usa e dizemos quando uma coisa não é para si.',
+    catsTitle: 'O que temos',
+    catsNote: 'Onze categorias, e o stock muda com cada importação.',
+    destaqueTitle: 'Escolhas da casa',
+    destaqueNote: 'Os produtos por que nos perguntam mais — e aqueles que vale a pena levar à primeira visita.',
+    receitaTitle: 'O que fazer com isto',
+    receitaNote: 'A parte difícil não é comprar matjessill. É saber o que se faz com ele.',
+    cabazTitle: 'Cabazes de Natal',
+    cabazBody:
+      'Montamos cabazes à medida, para oferecer ou para a mesa de Natal. Diga-nos o orçamento e para quem é, e escolhemos nós — ou escolhe você, produto a produto.',
+    cabazCta: 'Ver cabazes e pedir',
+    tgtgTitle: 'Too Good To Go',
+    tgtgBody:
+      'Importamos de longe e com validades curtas. O que está perto do fim vai para sacos surpresa, a um terço do preço, em vez de ir para o lixo. Temos 4,6 de 5 na aplicação.',
+    tgtgCta: 'Como funciona',
+    sobreTitle: 'Quem está do outro lado do balcão',
+    sobreBody:
+      'A Gabriela é sueca, o Tiago é português, e a loja começou por saudade de comida que não se encontrava aqui. Cinco anos depois, metade dos clientes são nórdicos a viver na Linha e a outra metade são portugueses que provaram uma coisa numa viagem e voltaram para a procurar.',
+    sobreCta: 'A nossa história',
+    visitarTitle: 'Onde estamos',
+    promoTitle: 'A decorrer agora',
+  },
+  en: {
+    h1: 'Portugal’s first Nordic grocery',
+    lead: 'Swedish, Danish, Norwegian and Finnish food in Parede, Cascais. We opened in April 2021 on a market stall in Algés, because there was nothing like it in the country — and because one of us missed the food she grew up on.',
+    lead2:
+      'We import in small quantities and we know what we sell: we translate the labels, we explain how things are used, and we tell you when something is not for you.',
+    catsTitle: 'What we carry',
+    catsNote: 'Eleven categories, and the stock changes with every import.',
+    destaqueTitle: 'Our picks',
+    destaqueNote: 'The things people ask for most — and the ones worth taking home on a first visit.',
+    receitaTitle: 'What to do with it',
+    receitaNote: 'Buying matjessill is not the hard part. Knowing what to do with it is.',
+    cabazTitle: 'Christmas hampers',
+    cabazBody:
+      'We put hampers together to order, to give or for the Christmas table. Tell us the budget and who it is for and we choose — or you choose, product by product.',
+    cabazCta: 'See hampers and ask',
+    tgtgTitle: 'Too Good To Go',
+    tgtgBody:
+      'We import from far away, with short dates. What is near the end goes into surprise bags at a third of the price instead of into the bin. We are rated 4.6 out of 5 on the app.',
+    tgtgCta: 'How it works',
+    sobreTitle: 'Who is behind the counter',
+    sobreBody:
+      'Gabriela is Swedish, Tiago is Portuguese, and the shop started from missing food you could not find here. Five years on, half our customers are Nordics living along the coast and the other half are Portuguese who tasted something on a trip and came back looking for it.',
+    sobreCta: 'Our story',
+    visitarTitle: 'Where we are',
+    promoTitle: 'Running right now',
+  },
+}[lang];
+
+/* ---- Structured data: this is the page Google reads for the local pack. ---- */
+const localBusiness: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': ['GroceryStore', 'LocalBusiness'],
+  '@id': `${SITE.origin}/#loja`,
+  name: SITE.name,
+  description: t('site.descr'),
+  url: SITE.origin,
+  telephone: SITE.phone,
+  email: SITE.email,
+  priceRange: SITE.priceRange,
+  foundingDate: SITE.founded,
+  currenciesAccepted: 'EUR',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: SITE.address.street,
+    postalCode: SITE.address.postalCode,
+    addressLocality: SITE.address.locality,
+    addressRegion: SITE.address.region,
+    addressCountry: SITE.address.country,
+  },
+  openingHoursSpecification: horarioSchema(),
+  hasMap: SITE.mapsUrl,
+  sameAs: [`https://www.instagram.com/${SITE.instagram}/`],
+  areaServed: [
+    { '@type': 'City', name: 'Cascais' },
+    { '@type': 'City', name: 'Lisboa' },
+  ],
+  knowsLanguage: ['pt-PT', 'en', 'sv'],
+};
+// `geo` is omitted rather than guessed. Fill SITE.geo from the Google Business
+// Profile and it appears here; an invented coordinate is worse than none.
+if (SITE.geo) localBusiness['geo'] = SITE.geo;
+
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE.origin}/#site`,
+  name: SITE.name,
+  url: SITE.origin,
+  inLanguage: lang === 'pt' ? 'pt-PT' : 'en',
+  publisher: { '@id': `${SITE.origin}/#loja` },
+};
+---
+
+<Base
+  lang={lang}
+  title={`${SITE.name} — ${t('site.tagline')}`}
+  description={t('site.descr')}
+  canonicalPath={canonicalPath}
+  altPath={altPath}
+  secao="home"
+>
+  <JsonLd slot="head" data={[localBusiness, website]} />
+
+  <!-- 1 ─ Opening. Asymmetric on purpose: statement left, facts right. -->
+  <section class="mx-auto max-w-(--container-page) px-4 pt-10 pb-14 md:px-6 md:pt-16 md:pb-20">
+    <div class="grid gap-10 md:grid-cols-12 md:gap-12">
+      <div class="md:col-span-7">
+        <h1 class="max-w-[22ch] text-4xl md:text-5xl">{COPY.h1}</h1>
+        <p class="mt-6 max-w-[62ch] text-lg">{COPY.lead}</p>
+        <p class="text-muted mt-4 max-w-[62ch]">{COPY.lead2}</p>
+        <p class="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-base">
+          <a href={path('loja', lang)} class="text-falun underline-offset-4">
+            {lang === 'pt' ? 'Ver o catálogo' : 'Browse the catalogue'}
+          </a>
+          <a href={path('visitar', lang)} class="underline-offset-4">
+            {lang === 'pt' ? 'Como chegar à loja' : 'How to find the shop'}
+          </a>
+        </p>
+      </div>
+
+      <aside class="bg-surface border-line md:col-span-5 md:col-start-9 border p-6">
+        <h2 class="font-display text-xl">{COPY.visitarTitle}</h2>
+        <address class="mt-3 text-base not-italic">
+          {SITE.address.street}<br />
+          {SITE.address.postalCode} {SITE.address.locality}
+        </address>
+        <div class="mt-5">
+          <h3 class="text-muted mb-1 text-xs font-medium">{t('hours.title')}</h3>
+          <Horario lang={lang} />
+        </div>
+        <ul class="mt-5 space-y-1.5 text-base">
+          <li>
+            <a href={`tel:${SITE.phone}`} class="tnum">{SITE.phoneDisplay}</a>
+          </li>
+          <li>
+            <a href={SITE.mapsUrl} rel="noopener noreferrer" target="_blank">{t('contact.maps')}</a>
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 2 ─ Categories. The category is the hero. -->
+  <section class="mx-auto max-w-(--container-page) px-4 pb-16 md:px-6 md:pb-24">
+    <Secao
+      titulo={COPY.catsTitle}
+      nota={COPY.catsNote}
+      href={path('loja', lang)}
+      hrefLabel={lang === 'pt' ? 'Catálogo completo' : 'Full catalogue'}
+    />
+    <ul class="mt-6 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        CATEGORIAS.map((c) => (
+          <li class="border-line border-t pt-4">
+            <h3 class="text-xl">
+              <a href={categoriaPath(c, lang)} class="no-underline hover:underline">
+                {categoriaName(c, lang)}
+              </a>
+              <span class="text-muted tnum ml-1.5 align-top text-xs">{contagens[c.id]}</span>
+            </h3>
+            <p class="text-muted mt-1.5 max-w-[46ch] text-sm">{categoriaBlurb(c, lang)}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- 3 ─ Offers, only when there are any. No block without content. -->
+  {
+    promos.length > 0 && (
+      <section class="bg-surface border-line border-y">
+        <div class="mx-auto max-w-(--container-page) px-4 py-14 md:px-6 md:py-16">
+          <Secao
+            titulo={COPY.promoTitle}
+            href={path('promocoes', lang)}
+            hrefLabel={lang === 'pt' ? 'Todas as promoções' : 'All offers'}
+          />
+          <div class="mt-6 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+            {promos.slice(0, 4).map((p) => (
+              <CartaoProduto produto={p} lang={lang} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 4 ─ Product row -->
+  <section class="mx-auto max-w-(--container-page) px-4 pb-16 md:px-6 md:pb-24">
+    <Secao
+      titulo={COPY.destaqueTitle}
+      nota={COPY.destaqueNote}
+      href={path('loja', lang)}
+      hrefLabel={lang === 'pt' ? 'Ver tudo' : 'See everything'}
+    />
+    <div class="mt-6 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+      {emDestaque.slice(0, 8).map((p, i) => <CartaoProduto produto={p} lang={lang} priority={i < 4} />)}
+    </div>
+  </section>
+
+  <!-- 5 ─ Editorial block between two product blocks, as the brief asks. -->
+  {
+    receita && (
+      <section class="border-line border-t">
+        <div class="mx-auto grid max-w-(--container-page) gap-10 px-4 py-14 md:grid-cols-12 md:px-6 md:py-20">
+          <div class="md:col-span-4">
+            <h2 class="font-display text-2xl">{COPY.receitaTitle}</h2>
+            <p class="text-muted mt-2 max-w-[38ch] text-sm">{COPY.receitaNote}</p>
+            <a href={path('receitas', lang)} class="text-falun mt-4 inline-block text-sm underline-offset-4">
+              {t('recipes.all')}
+            </a>
+          </div>
+          <article class="md:col-span-7 md:col-start-6">
+            <h3 class="text-3xl">
+              <a href={receitaPath(receitaSlug(receita, lang), lang)} class="no-underline hover:underline">
+                {receitaTitulo(receita, lang)}
+              </a>
+            </h3>
+            <p class="mt-3 max-w-[62ch] text-lg">{receitaResumo(receita, lang)}</p>
+            <p class="text-muted tnum mt-3 text-sm">
+              {t('recipes.time')}: {receitaTempo(receita, lang)} · {t('recipes.serves')}{' '}
+              {receita.doses} {t('recipes.servesUnit')}
+            </p>
+          </article>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 6 ─ Two real things: hampers and Too Good To Go -->
+  <section class="border-line border-t">
+    <div class="mx-auto grid max-w-(--container-page) gap-px px-4 md:grid-cols-2 md:px-6">
+      <div class="border-line py-14 md:border-r md:py-20 md:pr-12">
+        <h2 class="font-display text-2xl">{COPY.cabazTitle}</h2>
+        <p class="mt-3 max-w-[52ch]">{COPY.cabazBody}</p>
+        <a href={path('cabazes', lang)} class="text-falun mt-5 inline-block underline-offset-4">
+          {COPY.cabazCta}
+        </a>
+      </div>
+      <div class="border-line border-t py-14 md:border-t-0 md:py-20 md:pl-12">
+        <h2 class="font-display text-2xl">{COPY.tgtgTitle}</h2>
+        <p class="mt-3 max-w-[52ch]">{COPY.tgtgBody}</p>
+        <a href={path('tgtg', lang)} class="text-falun mt-5 inline-block underline-offset-4">
+          {COPY.tgtgCta}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 ─ The people. No portrait yet, so no portrait slot. -->
+  <section class="border-line border-t">
+    <div class="mx-auto max-w-(--container-page) px-4 py-14 md:px-6 md:py-20">
+      <div class="grid gap-8 md:grid-cols-12">
+        <h2 class="font-display md:col-span-4 text-2xl">{COPY.sobreTitle}</h2>
+        <div class="md:col-span-7 md:col-start-6">
+          <p class="max-w-[62ch] text-lg">{COPY.sobreBody}</p>
+          <a href={path('sobre', lang)} class="text-falun mt-4 inline-block underline-offset-4">
+            {COPY.sobreCta}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

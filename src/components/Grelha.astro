@@ -1,0 +1,51 @@
+---
+/**
+ * The product grid.
+ *
+ * Each card carries the three things the filters need as data attributes —
+ * a normalised search string, the country and the stock state — so filtering
+ * is local and instant. The search string includes the Nordic name, both
+ * translations and the description, because a Swede types "Kalles" and a
+ * Portuguese customer types "ovas de bacalhau" and both have to find the
+ * same jar.
+ */
+import type { Produto } from '../data/catalogo.ts';
+import type { Lang } from '../i18n/routes.ts';
+import { descricaoProduto, nomeProduto } from '../data/catalogo.ts';
+import CartaoProduto from './CartaoProduto.astro';
+
+interface Props {
+  produtos: readonly Produto[];
+  lang: Lang;
+  /** Attach the filter hooks. Off for "related products" and similar. */
+  filtravel?: boolean;
+}
+const { produtos, lang, filtravel = false } = Astro.props;
+
+function chave(p: Produto): string {
+  return [p.nomeOriginal, p.nomePt, p.nomeEn, descricaoProduto(p, lang), nomeProduto(p, lang)]
+    .join(' ')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+}
+---
+
+<div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+  {
+    produtos.map((p, i) =>
+      filtravel ? (
+        <div
+          data-busca-item
+          data-busca={chave(p)}
+          data-pais={p.pais ?? ''}
+          data-estado={p.estado}
+        >
+          <CartaoProduto produto={p} lang={lang} priority={i < 4} />
+        </div>
+      ) : (
+        <CartaoProduto produto={p} lang={lang} priority={false} />
+      ),
+    )
+  }
+</div>

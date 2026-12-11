@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { CATEGORIAS } from '../../../data/categorias.ts';
+import Loja from '../../../views/Loja.astro';
+
+export const getStaticPaths = (() =>
+  CATEGORIAS.map((c) => ({ params: { category: c.slugEn }, props: { categoria: c } }))) satisfies GetStaticPaths;
+
+const { categoria } = Astro.props;
+---
+
+<Loja lang="en" categoria={categoria} />

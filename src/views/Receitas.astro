@@ -1,0 +1,73 @@
+---
+import type { Lang } from '../i18n/routes.ts';
+import { path, receitaPath } from '../i18n/routes.ts';
+import { useT } from '../i18n/ui.ts';
+import {
+  RECEITAS,
+  receitaSlug,
+  receitaTitulo,
+  receitaResumo,
+  receitaTempo,
+} from '../data/receitas.ts';
+import { produtoBySku } from '../data/catalogo.ts';
+import Base from '../layouts/Base.astro';
+import Migalhas from '../components/Migalhas.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const outra: Lang = lang === 'pt' ? 'en' : 'pt';
+---
+
+<Base
+  lang={lang}
+  title={t('recipes.title')}
+  description={t('recipes.intro')}
+  canonicalPath={path('receitas', lang)}
+  altPath={path('receitas', outra)}
+  secao="receitas"
+>
+  <div class="mx-auto max-w-(--container-page) px-4 py-8 md:px-6 md:py-10">
+    <Migalhas
+      lang={lang}
+      trilho={[
+        { label: lang === 'pt' ? 'Início' : 'Home', href: path('home', lang) },
+        { label: t('recipes.title') },
+      ]}
+    />
+
+    <div class="mt-5 max-w-[34ch]">
+      <h1 class="text-4xl md:text-5xl">{t('recipes.title')}</h1>
+    </div>
+    <p class="mt-4 max-w-[62ch] text-lg">{t('recipes.intro')}</p>
+
+    <ul class="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2">
+      {
+        RECEITAS.map((r) => (
+          <li class="border-line border-t pt-5">
+            <h2 class="text-2xl">
+              <a href={receitaPath(receitaSlug(r, lang), lang)} class="no-underline hover:underline">
+                {receitaTitulo(r, lang)}
+              </a>
+            </h2>
+            <p class="mt-2 max-w-[56ch]">{receitaResumo(r, lang)}</p>
+            <p class="text-muted tnum mt-3 text-sm">
+              {t('recipes.time')}: {receitaTempo(r, lang)} · {t('recipes.serves')} {r.doses}{' '}
+              {t('recipes.servesUnit')}
+            </p>
+            <p class="text-muted mt-2 text-xs">
+              {
+                r.produtos
+                  .map((sku) => produtoBySku(sku)?.nomeOriginal)
+                  .filter(Boolean)
+                  .join(' · ')
+              }
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

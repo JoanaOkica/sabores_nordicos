@@ -1,0 +1,32 @@
+---
+/**
+ * Structured data.
+ *
+ * The JSON is serialised and then the three characters that could end the
+ * script element early are escaped as unicode sequences. That is the only
+ * defence an inline JSON block needs, and it is not optional: without it a
+ * "</script>" inside any product description — a thing a shop owner could
+ * type by accident — becomes an HTML injection.
+ */
+interface Props {
+  data: Record<string, unknown> | Record<string, unknown>[];
+}
+const { data } = Astro.props;
+
+const ESCAPES: Record<string, string> = {
+  '\u003c': '\\u003c',
+  '\u003e': '\\u003e',
+  '\u0026': '\\u0026',
+  '\u2028': '\\u2028',
+  '\u2029': '\\u2029',
+};
+
+// The character class is written with unicode escapes rather than the literal
+// characters so that nothing in this file can ever be mistaken for markup.
+const json = JSON.stringify(data).replace(
+  /[\u003c\u003e\u0026\u2028\u2029]/g,
+  (c) => ESCAPES[c] ?? c,
+);
+---
+
+<script type="application/ld+json" is:inline set:html={json}></script>

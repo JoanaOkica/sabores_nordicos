@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { RECEITAS } from '../../data/receitas.ts';
+import Receita from '../../views/Receita.astro';
+
+export const getStaticPaths = (() =>
+  RECEITAS.map((r) => ({ params: { slug: r.slugPt }, props: { receita: r } }))) satisfies GetStaticPaths;
+
+const { receita } = Astro.props;
+---
+
+<Receita lang="pt" receita={receita} />

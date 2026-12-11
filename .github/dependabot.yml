@@ -1,0 +1,30 @@
+# Dependency updates, grouped so that the shop's site does not generate five
+# pull requests a week for a two-person business to ignore.
+#
+# Security updates arrive on their own, immediately, ungrouped — those are the
+# ones worth interrupting for.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Lisbon
+    open-pull-requests-limit: 3
+    groups:
+      astro:
+        patterns: ['astro', '@astrojs/*']
+      ferramentas:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+    commit-message:
+      prefix: 'deps'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: 'ci'

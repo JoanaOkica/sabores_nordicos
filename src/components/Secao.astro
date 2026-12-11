@@ -1,0 +1,35 @@
+---
+/**
+ * A section heading with an optional link on the right.
+ *
+ * The vertical rhythm is passed in rather than fixed: the brief asks for
+ * sections that breathe differently according to their weight, and a single
+ * uniform gap from top to bottom of a page is one of the things that makes a
+ * layout read as generated.
+ */
+interface Props {
+  titulo: string;
+  /** A real sentence of context, or nothing. Never filler. */
+  nota?: string | undefined;
+  href?: string | undefined;
+  hrefLabel?: string | undefined;
+  id?: string | undefined;
+  as?: 'h2' | 'h3';
+  class?: string;
+}
+const { titulo, nota, href, hrefLabel, id, as: Tag = 'h2', class: klass = '' } = Astro.props;
+---
+
+<div class={`border-line flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b pb-3 ${klass}`}>
+  <div class="max-w-[52ch]">
+    <Tag id={id} class="text-2xl">{titulo}</Tag>
+    {nota && <p class="text-muted mt-1.5 text-sm">{nota}</p>}
+  </div>
+  {
+    href && hrefLabel && (
+      <a href={href} class="text-falun text-sm whitespace-nowrap underline-offset-4">
+        {hrefLabel}
+      </a>
+    )
+  }
+</div>

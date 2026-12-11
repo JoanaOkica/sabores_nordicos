@@ -1,0 +1,131 @@
+---
+/**
+ * Footer.
+ *
+ * Dense and useful, as a real shop's footer is: every category, every page,
+ * the full address, the full hours, and the date the catalogue was last gone
+ * through. The last one matters more than it looks — the thing that kills
+ * trust on the current WordPress site is content dated 2023 with no
+ * explanation. A visible, honest "catalogue reviewed on" line is the answer.
+ */
+import type { Lang } from '../i18n/routes.ts';
+import { path, categoriaPath } from '../i18n/routes.ts';
+import { useT } from '../i18n/ui.ts';
+import { CATEGORIAS, categoriaName } from '../data/categorias.ts';
+import { CATALOGO_ATUALIZADO } from '../data/catalogo.ts';
+import { SITE } from '../lib/site.mjs';
+import Horario from './Horario.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const ano = new Date().getFullYear();
+const atualizado = CATALOGO_ATUALIZADO
+  ? new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(`${CATALOGO_ATUALIZADO}T12:00:00Z`))
+  : null;
+
+const paginas = [
+  { href: path('cabazes', lang), label: t('nav.cabazes') },
+  { href: path('receitas', lang), label: t('nav.receitas') },
+  { href: path('sobre', lang), label: t('nav.sobre') },
+  { href: path('visitar', lang), label: t('nav.visitar') },
+  { href: path('tgtg', lang), label: 'Too Good To Go' },
+  { href: path('contactos', lang), label: t('nav.contactos') },
+  { href: path('lista', lang), label: t('list.title') },
+];
+---
+
+<footer class="border-line mt-24 border-t">
+  <div class="mx-auto max-w-(--container-page) px-4 py-12 md:px-6 md:py-16">
+    <div class="grid gap-10 md:grid-cols-12 md:gap-8">
+      <!-- Categories: two columns on desktop, because eleven in one is a wall -->
+      <div class="md:col-span-5">
+        <h2 class="text-muted mb-4 text-xs font-medium">{t('catalog.categories')}</h2>
+        <ul class="columns-2 gap-6 text-sm">
+          {
+            CATEGORIAS.map((c) => (
+              <li class="mb-2">
+                <a href={categoriaPath(c, lang)} class="hover:text-falun no-underline hover:underline">
+                  {categoriaName(c, lang)}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="md:col-span-3">
+        <h2 class="text-muted mb-4 text-xs font-medium">{SITE.name}</h2>
+        <ul class="space-y-2 text-sm">
+          {
+            paginas.map((p) => (
+              <li>
+                <a href={p.href} class="hover:text-falun no-underline hover:underline">
+                  {p.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="md:col-span-4">
+        <h2 class="text-muted mb-4 text-xs font-medium">{t('contact.address')}</h2>
+        <address class="text-sm not-italic">
+          {SITE.address.street}<br />
+          {SITE.address.postalCode} {SITE.address.locality}<br />
+          {SITE.address.region}, Portugal
+        </address>
+        <ul class="mt-4 space-y-1.5 text-sm">
+          <li>
+            <a href={`tel:${SITE.phone}`} class="tnum hover:text-falun no-underline hover:underline">
+              {SITE.phoneDisplay}
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${SITE.email}`} class="hover:text-falun no-underline break-all hover:underline">
+              {SITE.email}
+            </a>
+          </li>
+          <li>
+            <a
+              href={`https://www.instagram.com/${SITE.instagram}/`}
+              rel="noopener noreferrer me"
+              target="_blank"
+              class="hover:text-falun no-underline hover:underline">@{SITE.instagram}</a
+            >
+          </li>
+          <li>
+            <a href={SITE.mapsUrl} rel="noopener noreferrer" target="_blank" class="hover:text-falun no-underline hover:underline">
+              {t('contact.maps')}
+            </a>
+          </li>
+        </ul>
+
+        <h2 class="text-muted mt-8 mb-2 text-xs font-medium">{t('hours.title')}</h2>
+        <Horario lang={lang} />
+      </div>
+    </div>
+
+    <div
+      class="border-line text-muted mt-12 flex flex-col gap-2 border-t pt-6 text-xs sm:flex-row sm:items-baseline sm:justify-between"
+    >
+      <p>
+        © {ano} {SITE.name}. {t('footer.rights')} · {t('footer.madeIn')}
+      </p>
+      <p class="flex flex-wrap items-baseline gap-x-4">
+        {atualizado && <span>{t('footer.catalogUpdated')} {atualizado}</span>}
+        <a href={path('privacidade', lang)} class="hover:text-falun no-underline hover:underline">
+          {t('footer.privacy')}
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>

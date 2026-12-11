@@ -1,0 +1,249 @@
+---
+/**
+ * Product page.
+ *
+ * Layout: photograph left, facts right, then the explanation, then the
+ * recipes, then the neighbours. The country of origin is shown as a two-letter
+ * code and the country's name — not an emoji flag. The brief forbids emoji in
+ * the interface, and a flag glyph renders differently on every platform and is
+ * read aloud as nonsense by a screen reader. The code is the data; the name is
+ * the label.
+ */
+import type { Lang } from '../i18n/routes.ts';
+import { path, categoriaPath, produtoPath, receitaPath } from '../i18n/routes.ts';
+import { useT } from '../i18n/ui.ts';
+import { SITE } from '../lib/site.mjs';
+import { categoriaById, categoriaName } from '../data/categorias.ts';
+import {
+  type Produto,
+  nomeProduto,
+  descricaoProduto,
+  usoProduto,
+  relacionados,
+  NOME_PAIS,
+} from '../data/catalogo.ts';
+import { receitasComProduto, receitaSlug, receitaTitulo, receitaResumo } from '../data/receitas.ts';
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import Preco from '../components/Preco.astro';
+import Disponibilidade from '../components/Disponibilidade.astro';
+import BotaoLista from '../components/BotaoLista.astro';
+import Grelha from '../components/Grelha.astro';
+import Migalhas from '../components/Migalhas.astro';
+import Secao from '../components/Secao.astro';
+import JsonLd from '../components/JsonLd.astro';
+
+interface Props {
+  lang: Lang;
+  produto: Produto;
+}
+const { lang, produto } = Astro.props;
+const t = useT(lang);
+
+const categoria = categoriaById(produto.categoria);
+const nome = nomeProduto(produto, lang);
+const traduzido = nome.toLowerCase() !== produto.nomeOriginal.toLowerCase();
+const outra: Lang = lang === 'pt' ? 'en' : 'pt';
+
+const receitas = receitasComProduto(produto.sku);
+const vizinhos = relacionados(produto, 4);
+
+const trilho = [
+  { label: lang === 'pt' ? 'Início' : 'Home', href: path('home', lang) },
+  { label: lang === 'pt' ? 'Loja' : 'Shop', href: path('loja', lang) },
+  ...(categoria
+    ? [{ label: categoriaName(categoria, lang), href: categoriaPath(categoria, lang) }]
+    : []),
+  { label: produto.nomeOriginal },
+];
+
+const DISPONIBILIDADE_SCHEMA: Record<string, string> = {
+  loja: 'https://schema.org/InStoreOnly',
+  catalogo: 'https://schema.org/InStoreOnly',
+  encomenda: 'https://schema.org/BackOrder',
+  esgotado: 'https://schema.org/OutOfStock',
+};
+
+const precoAtual = produto.promo ? produto.promo.preco : produto.preco;
+
+const schema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: `${produto.nomeOriginal}${traduzido ? ` — ${nome}` : ''}`,
+  description: descricaoProduto(produto, lang),
+  url: new URL(produtoPath(produto.sku, lang), SITE.origin).href,
+  sku: produto.sku,
+  ...(categoria ? { category: categoriaName(categoria, lang) } : {}),
+  ...(produto.pais ? { countryOfOrigin: { '@type': 'Country', name: NOME_PAIS[produto.pais]['en'] } } : {}),
+};
+
+// An `offers` block is published only when there is a real price. Google treats
+// a price as a commitment, and so does a customer who drove to Parede.
+if (precoAtual !== null) {
+  schema['offers'] = {
+    '@type': 'Offer',
+    price: precoAtual.toFixed(2),
+    priceCurrency: 'EUR',
+    availability: DISPONIBILIDADE_SCHEMA[produto.estado],
+    ...(produto.promo ? { priceValidUntil: produto.promo.fim } : {}),
+    seller: { '@id': `${SITE.origin}/#loja` },
+    availableAtOrFrom: { '@id': `${SITE.origin}/#loja` },
+  };
+}
+
+const descricaoMeta = `${produto.nomeOriginal}${traduzido ? ` (${nome})` : ''}. ${descricaoProduto(produto, lang)}`;
+---
+
+<Base
+  lang={lang}
+  title={`${produto.nomeOriginal}${traduzido ? ` — ${nome}` : ''}`}
+  description={descricaoMeta.slice(0, 300)}
+  canonicalPath={produtoPath(produto.sku, lang)}
+  altPath={produtoPath(produto.sku, outra)}
+  secao={`cat:${produto.categoria}`}
+>
+  <JsonLd slot="head" data={schema} />
+
+  <div class="mx-auto max-w-(--container-page) px-4 py-8 md:px-6 md:py-10">
+    <Migalhas lang={lang} trilho={trilho} />
+
+    <div class="mt-6 grid gap-8 md:grid-cols-12 md:gap-12">
+      <div class="md:col-span-5">
+        <Foto
+          produto={produto}
+          lang={lang}
+          width={560}
+          sizes="(min-width: 768px) 460px, 100vw"
+          priority
+        />
+      </div>
+
+      <div class="md:col-span-6 md:col-start-7">
+        <h1 class="text-4xl">{produto.nomeOriginal}</h1>
+        {traduzido && <p class="text-muted font-display mt-1 text-2xl">{nome}</p>}
+
+        <dl class="text-muted mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+          {
+            categoria && (
+              <div class="flex gap-1.5">
+                <dt class="sr-only">{t('product.category')}</dt>
+                <dd>
+                  <a href={categoriaPath(categoria, lang)} class="hover:text-ink">
+                    {categoriaName(categoria, lang)}
+                  </a>
+                </dd>
+              </div>
+            )
+          }
+          {
+            produto.pais && (
+              <div class="flex items-baseline gap-1.5">
+                <dt class="sr-only">{t('product.origin')}</dt>
+                <dd class="flex items-baseline gap-1.5">
+                  <span class="border-line text-ink border px-1 text-[10px] tracking-wider">
+                    {produto.pais}
+                  </span>
+                  {NOME_PAIS[produto.pais][lang]}
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+
+        <div class="border-line mt-6 border-t pt-5">
+          <Preco produto={produto} lang={lang} size="lg" />
+          {
+            produto.promo && (
+              <p class="text-falun mt-1 text-sm">
+                {t('price.promo')} — {t('promo.until')}{' '}
+                <time datetime={produto.promo.fim} class="tnum">
+                  {produto.promo.fim}
+                </time>
+              </p>
+            )
+          }
+        </div>
+
+        <div class="mt-5">
+          <Disponibilidade estado={produto.estado} lang={lang} variant="block" />
+        </div>
+
+        {
+          produto.estado !== 'esgotado' && (
+            <div class="mt-6">
+              <BotaoLista produto={produto} lang={lang} size="lg" />
+            </div>
+          )
+        }
+
+        <p class="text-muted mt-5 max-w-[46ch] text-sm">
+          {
+            lang === 'pt'
+              ? 'Não há pagamento online. Junte à lista, envie-nos, e confirmamos o que há antes de vir.'
+              : 'There is no online payment. Add to the list, send it over, and we confirm what is in before you come.'
+          }
+        </p>
+      </div>
+    </div>
+
+    <!-- The explanation. This is what the brief means by "explicar, não listar". -->
+    <div class="mt-16 grid gap-10 md:grid-cols-12">
+      <div class="md:col-span-7">
+        <h2 class="font-display text-2xl">
+          {lang === 'pt' ? 'O que é' : 'What it is'}
+        </h2>
+        <p class="mt-3 max-w-[66ch] text-lg">{descricaoProduto(produto, lang)}</p>
+
+        <h2 class="font-display mt-10 text-2xl">{t('product.howTo')}</h2>
+        <p class="mt-3 max-w-[66ch] text-lg">{usoProduto(produto, lang)}</p>
+      </div>
+
+      <aside class="border-line md:col-span-4 md:col-start-9 border-t pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-8">
+        <h2 class="text-muted text-xs font-medium">{t('product.allergens')}</h2>
+        <p class="text-muted mt-2 max-w-[42ch] text-sm">{t('product.allergensNote')}</p>
+        <p class="mt-3 text-sm">
+          <a href={`tel:${SITE.phone}`} class="text-falun tnum">{SITE.phoneDisplay}</a>
+        </p>
+      </aside>
+    </div>
+
+    {
+      receitas.length > 0 && (
+        <section class="mt-20">
+          <Secao
+            titulo={t('product.recipe')}
+            href={path('receitas', lang)}
+            hrefLabel={t('recipes.all')}
+          />
+          <ul class="mt-5 grid gap-8 sm:grid-cols-2">
+            {receitas.map((r) => (
+              <li>
+                <h3 class="text-xl">
+                  <a href={receitaPath(receitaSlug(r, lang), lang)} class="no-underline hover:underline">
+                    {receitaTitulo(r, lang)}
+                  </a>
+                </h3>
+                <p class="text-muted mt-1.5 max-w-[52ch] text-sm">{receitaResumo(r, lang)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      vizinhos.length > 0 && categoria && (
+        <section class="mt-20">
+          <Secao
+            titulo={t('product.related')}
+            href={categoriaPath(categoria, lang)}
+            hrefLabel={`${t('product.backToCategory')} ${categoriaName(categoria, lang)}`}
+          />
+          <div class="mt-6">
+            <Grelha produtos={vizinhos} lang={lang} />
+          </div>
+        </section>
+      )
+    }
+  </div>
+</Base>

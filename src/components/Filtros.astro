@@ -1,0 +1,78 @@
+---
+/**
+ * Catalogue filters.
+ *
+ * Rendered hidden and revealed by src/scripts/busca.ts. A visitor without
+ * JavaScript keeps the category navigation, which is the spine of the site and
+ * works as plain links — they are never shown a search box that does nothing.
+ */
+import type { Lang } from '../i18n/routes.ts';
+import { useT } from '../i18n/ui.ts';
+import { NOME_PAIS, paisesPresentes } from '../data/catalogo.ts';
+
+interface Props {
+  lang: Lang;
+  total: number;
+}
+const { lang, total } = Astro.props;
+const t = useT(lang);
+const paises = paisesPresentes();
+---
+
+<form data-busca-form hidden class="border-line bg-surface border p-4 md:p-5" role="search">
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
+    <div class="lg:w-80">
+      <label for="busca-q" class="mb-1.5 block text-sm font-medium">{t('catalog.search')}</label>
+      <input
+        id="busca-q"
+        type="search"
+        data-busca-q
+        autocomplete="off"
+        spellcheck="false"
+        maxlength="64"
+        placeholder={t('catalog.searchPlaceholder')}
+        class="border-line bg-paper focus:border-ink w-full border px-3 py-2.5 text-base"
+      />
+      <p class="text-muted mt-1.5 max-w-[42ch] text-xs">{t('catalog.searchHelp')}</p>
+    </div>
+
+    <fieldset class="lg:flex-1">
+      <legend class="mb-1.5 text-sm font-medium">{t('catalog.filterCountry')}</legend>
+      <div class="flex flex-wrap gap-x-5 gap-y-2">
+        {
+          paises.map((p) => (
+            <label class="flex cursor-pointer items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                value={p}
+                data-busca-pais
+                class="accent-falun size-4"
+              />
+              {NOME_PAIS[p][lang]}
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <div class="flex flex-col gap-2">
+      <label class="flex cursor-pointer items-center gap-2 text-sm">
+        <input type="checkbox" data-busca-stock class="accent-falun size-4" />
+        {t('catalog.inStockOnly')}
+      </label>
+      <button
+        type="button"
+        data-busca-limpar
+        hidden
+        class="text-muted hover:text-falun cursor-pointer self-start text-xs underline"
+      >
+        {t('catalog.clearFilters')}
+      </button>
+    </div>
+  </div>
+
+  <p class="border-line text-muted tnum mt-4 border-t pt-3 text-sm">
+    {t('catalog.showing')} <span data-busca-contador>{total}</span> {t('catalog.of')} {total}{' '}
+    {t('catalog.products')}
+  </p>
+</form>

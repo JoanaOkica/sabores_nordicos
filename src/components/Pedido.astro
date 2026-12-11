@@ -1,0 +1,135 @@
+---
+/**
+ * A request builder: fields in, a pre-filled WhatsApp or e-mail message out.
+ *
+ * No action, no method, no endpoint — see src/scripts/pedido.ts for why. The
+ * whole block is hidden until that script runs, so the visitor is never shown
+ * a form that cannot do anything. Underneath it, the phone number and the
+ * e-mail address are plain links that work regardless.
+ */
+import type { Lang } from '../i18n/routes.ts';
+import { SITE } from '../lib/site.mjs';
+
+export interface CampoPedido {
+  tipo: 'texto' | 'area' | 'radio' | 'tel';
+  nome: string;
+  etiqueta: string;
+  ajuda?: string;
+  opcoes?: string[];
+  placeholder?: string;
+}
+
+interface Props {
+  lang: Lang;
+  assunto: string;
+  campos: CampoPedido[];
+  id: string;
+}
+const { lang, assunto, campos, id } = Astro.props;
+
+const L =
+  lang === 'pt'
+    ? {
+        wa: 'Abrir no WhatsApp com a mensagem pronta',
+        mail: 'Abrir no email com a mensagem pronta',
+        nota: 'Nada é enviado por este site: abrimos o WhatsApp ou o email na sua aplicação, com a mensagem escrita, e é você que a envia. Não guardamos nenhum dado neste site.',
+        ou: 'ou',
+      }
+    : {
+        wa: 'Open WhatsApp with the message ready',
+        mail: 'Open e-mail with the message ready',
+        nota: 'Nothing is submitted through this site: we open WhatsApp or your mail app with the message written out, and you send it. This site stores no data about you.',
+        ou: 'or',
+      };
+---
+
+<form
+  data-pedido
+  data-whatsapp={SITE.whatsapp}
+  data-email={SITE.email}
+  data-assunto={assunto}
+  hidden
+  class="border-line bg-surface border p-5 md:p-6"
+>
+  <div class="grid gap-5 sm:grid-cols-2">
+    {
+      campos.map((campo) => (
+        <div class={campo.tipo === 'area' || campo.tipo === 'radio' ? 'sm:col-span-2' : ''}>
+          {campo.tipo === 'radio' ? (
+            <fieldset>
+              <legend class="mb-2 text-sm font-medium">{campo.etiqueta}</legend>
+              {campo.ajuda && <p class="text-muted mb-2 max-w-[62ch] text-xs">{campo.ajuda}</p>}
+              <div class="flex flex-col gap-2">
+                {(campo.opcoes ?? []).map((opcao, i) => (
+                  <label class="flex cursor-pointer items-start gap-2.5 text-sm">
+                    <input
+                      type="radio"
+                      name={`${id}-${campo.nome}`}
+                      value={opcao}
+                      checked={i === 0}
+                      data-pedido-campo={campo.etiqueta}
+                      class="accent-falun mt-0.5 size-4 shrink-0"
+                    />
+                    <span>{opcao}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : (
+            <>
+              <label for={`${id}-${campo.nome}`} class="mb-1.5 block text-sm font-medium">
+                {campo.etiqueta}
+              </label>
+              {campo.tipo === 'area' ? (
+                <textarea
+                  id={`${id}-${campo.nome}`}
+                  rows="4"
+                  maxlength="600"
+                  placeholder={campo.placeholder}
+                  data-pedido-campo={campo.etiqueta}
+                  class="border-line bg-paper focus:border-ink w-full border px-3 py-2.5 text-base"
+                />
+              ) : (
+                <input
+                  id={`${id}-${campo.nome}`}
+                  type={campo.tipo === 'tel' ? 'tel' : 'text'}
+                  maxlength="120"
+                  autocomplete={campo.tipo === 'tel' ? 'tel' : 'off'}
+                  placeholder={campo.placeholder}
+                  data-pedido-campo={campo.etiqueta}
+                  class="border-line bg-paper focus:border-ink w-full border px-3 py-2.5 text-base"
+                />
+              )}
+              {campo.ajuda && <p class="text-muted mt-1.5 max-w-[52ch] text-xs">{campo.ajuda}</p>}
+            </>
+          )}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="border-line mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t pt-5">
+    <a
+      data-pedido-whatsapp
+      href={`https://wa.me/${SITE.whatsapp}`}
+      rel="noopener noreferrer"
+      target="_blank"
+      class="bg-ink text-paper hover:bg-falun px-5 py-3 text-base no-underline transition-colors duration-100"
+    >
+      {L.wa}
+    </a>
+    <span class="text-muted text-sm">{L.ou}</span>
+    <a
+      data-pedido-email
+      href={`mailto:${SITE.email}`}
+      class="border-line hover:border-ink border px-5 py-3 text-base no-underline"
+    >
+      {L.mail}
+    </a>
+  </div>
+  <p class="text-muted mt-4 max-w-[70ch] text-xs">{L.nota}</p>
+</form>
+
+<script>
+  import '../scripts/pedido.ts';
+</script>

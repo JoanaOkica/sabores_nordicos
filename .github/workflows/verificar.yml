@@ -1,0 +1,65 @@
+name: Verificar
+
+# Runs on every push and every pull request. Nothing reaches Cloudflare that
+# has not passed all of this.
+#
+# HARDENING STILL TO DO: the actions below are pinned to a major tag, not to a
+# commit SHA. A tag is mutable — whoever controls the action's repository can
+# move v5 to different code, and that code runs with this workflow's token.
+# Pin them with:
+#     gh api repos/actions/checkout/git/ref/tags/v5 --jq .object.sha
+# and replace `@v5` with `@<sha>  # v5`. See docs/SEGURANCA.md.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege: this workflow reads the code and writes nothing.
+permissions:
+  contents: read
+
+concurrency:
+  group: verificar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # `npm ci` installs exactly package-lock.json and fails if package.json
+      # and the lockfile disagree. Never `npm install` in CI.
+      - name: Instalar
+        run: npm ci
+
+      - name: Tipos
+        run: npm run check
+
+      - name: Catálogo
+        run: npm run catalogo
+
+      - name: Construir
+        run: npm run build
+
+      # Asserts that the build still honours the strict CSP, that nothing
+      # third-party crept into a page, and that the headers shipped.
+      - name: Verificar o build
+        run: node scripts/verificar-build.mjs
+
+      - name: Auditoria de dependências (GitHub Advisory)
+        run: npm audit --audit-level=high
+
+      - name: Auditoria de dependências (OSV)
+        run: npm run osv

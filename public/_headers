@@ -1,0 +1,45 @@
+# Cloudflare Pages / Netlify response headers.
+#
+# The Content-Security-Policy below is as tight as a site can reasonably be:
+# `default-src 'none'` denies every fetch type that is not listed, and nothing
+# is listed that the site does not use. There is no 'unsafe-inline' and no
+# 'unsafe-eval', which is only possible because the build emits zero inline
+# <script> and zero inline <style> (see astro.config.mjs → build.inlineStylesheets).
+#
+# Before you add ANYTHING third-party — an analytics snippet, a Google Maps
+# iframe, a font from a CDN, a chat widget, a Meta pixel — note that it will be
+# blocked by this policy, and that unblocking it means editing the privacy page
+# in the same commit. That friction is the feature.
+#
+# Verify after every deploy:  https://securityheaders.com  and  https://csp-evaluator.withgoogle.com
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Permissions-Policy: accelerometer=(), ambient-light-sensor=(), autoplay=(), battery=(), camera=(), display-capture=(), document-domain=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()
+  X-Robots-Tag: index, follow
+
+# Content-hashed by the build: safe to cache for a year and never revalidate.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Self-hosted fonts. The filename changes when the file changes.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: same-origin
+
+# The catalogue the reservation list reads. Short cache: a stock change should
+# be visible the same day, not next week.
+/produtos.json
+  Cache-Control: public, max-age=300, must-revalidate
+/en/produtos.json
+  Cache-Control: public, max-age=300, must-revalidate
+
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=86400

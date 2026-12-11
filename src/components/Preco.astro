@@ -1,0 +1,46 @@
+---
+/**
+ * Price.
+ *
+ * `null` renders "Preço em loja" — a true statement — rather than a dash or a
+ * zero. Nothing in this repository invents a price for a real shop: a visitor
+ * who drives to Parede expecting €4,20 because a placeholder said so is a
+ * problem no amount of design makes up for.
+ */
+import type { Produto } from '../data/catalogo.ts';
+import type { Lang } from '../i18n/routes.ts';
+import { useT } from '../i18n/ui.ts';
+
+interface Props {
+  produto: Produto;
+  lang: Lang;
+  size?: 'sm' | 'lg';
+}
+const { produto, lang, size = 'sm' } = Astro.props;
+const t = useT(lang);
+
+const fmt = new Intl.NumberFormat(lang === 'pt' ? 'pt-PT' : 'en-IE', {
+  style: 'currency',
+  currency: 'EUR',
+});
+
+const unidade = produto.unidade ? ` / ${produto.unidade}` : '';
+const base = size === 'lg' ? 'text-2xl' : 'text-base';
+---
+
+{
+  produto.preco === null ? (
+    <p class={`text-muted ${size === 'lg' ? 'text-lg' : 'text-sm'}`}>{t('price.inStore')}</p>
+  ) : produto.promo ? (
+    <p class={`tnum ${base} flex flex-wrap items-baseline gap-x-2`}>
+      <span class="text-falun font-semibold">{fmt.format(produto.promo.preco)}</span>
+      <span class="text-muted text-sm line-through decoration-1">{fmt.format(produto.preco)}</span>
+      {unidade && <span class="text-muted text-xs">{unidade.trim()}</span>}
+    </p>
+  ) : (
+    <p class={`tnum ${base} font-medium`}>
+      {fmt.format(produto.preco)}
+      {unidade && <span class="text-muted text-xs font-normal">{unidade}</span>}
+    </p>
+  )
+}

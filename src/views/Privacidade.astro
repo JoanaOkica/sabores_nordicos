@@ -1,0 +1,149 @@
+---
+/**
+ * Privacy.
+ *
+ * Short, because there is genuinely very little to declare. This page is
+ * accurate as built — if anyone ever adds an analytics script, an embedded
+ * map, a web font from a CDN or a form endpoint, this page is wrong and has to
+ * change in the same commit. docs/SEGURANCA.md says so too.
+ */
+import type { Lang } from '../i18n/routes.ts';
+import { path } from '../i18n/routes.ts';
+import { SITE } from '../lib/site.mjs';
+import Base from '../layouts/Base.astro';
+import Migalhas from '../components/Migalhas.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const outra: Lang = lang === 'pt' ? 'en' : 'pt';
+
+const C = {
+  pt: {
+    titulo: 'Privacidade e cookies',
+    lead: 'Este site não usa cookies, não tem analytics e não carrega nada de servidores de terceiros. Não há banner de cookies porque não há cookies a consentir.',
+    secoes: [
+      {
+        h: 'O que este site guarda',
+        p: [
+          'Uma coisa só: a sua lista de reserva, no armazenamento local do seu navegador (localStorage), neste dispositivo. Contém códigos de produto, quantidades e a nota que escrever. Não sai do seu equipamento e não a vemos — até nos enviar a mensagem, e aí chega-nos por WhatsApp ou por email, como qualquer outra mensagem sua.',
+          'Pode apagá-la a qualquer momento no botão "Limpar lista", ou limpando os dados do site no seu navegador.',
+        ],
+      },
+      {
+        h: 'O que este site não faz',
+        p: [
+          'Não há cookies, nem de nós nem de ninguém. Não há Google Analytics nem equivalente. Não há píxeis de redes sociais. As letras são servidas deste domínio, não do Google Fonts. Não há mapa embutido — há um link para o Google Maps, que só abre se clicar. Não há formulário que envie dados para este site: os formulários abrem o WhatsApp ou o seu email com a mensagem escrita, e é você que a envia.',
+        ],
+      },
+      {
+        h: 'Registos do servidor',
+        p: [
+          'O site é alojado na Cloudflare. Como qualquer alojamento, o servidor registra tecnicamente os pedidos que recebe — endereço IP, página pedida, data e hora — para servir as páginas e para bloquear abusos. Esses registos são da responsabilidade do alojamento, retidos por períodos curtos, e não são usados por nós para perfilar ninguém.',
+        ],
+      },
+      {
+        h: 'Quando nos escreve',
+        p: [
+          'Se nos escrever por WhatsApp, por email ou nos ligar, ficamos com a sua mensagem e o seu contacto — porque é como lhe respondemos. Usamos isso para tratar do seu pedido e nada mais: não enviamos publicidade a quem não a pediu e não passamos contactos a ninguém. Guardamos o que for necessário para o pedido e para as obrigações fiscais quando há venda.',
+        ],
+      },
+      {
+        h: 'Os seus direitos',
+        p: [
+          'Ao abrigo do RGPD pode pedir-nos acesso aos dados que tenhamos sobre si, a correcção, o apagamento ou a limitação do tratamento, e pode opor-se. Escreva-nos e tratamos disso. Se achar que não tratámos bem o assunto, pode reclamar à Comissão Nacional de Protecção de Dados.',
+        ],
+      },
+      {
+        h: 'Responsável pelo tratamento',
+        p: [],
+      },
+    ],
+    atualizado: 'Última actualização',
+  },
+  en: {
+    titulo: 'Privacy and cookies',
+    lead: 'This site sets no cookies, has no analytics and loads nothing from third-party servers. There is no cookie banner because there are no cookies to consent to.',
+    secoes: [
+      {
+        h: 'What this site stores',
+        p: [
+          'One thing only: your reservation list, in your browser’s local storage, on this device. It holds product codes, quantities and any note you type. It does not leave your device and we cannot see it — until you send us the message, at which point it reaches us on WhatsApp or by e-mail like any other message from you.',
+          'You can delete it at any time with the "Clear list" button, or by clearing this site’s data in your browser.',
+        ],
+      },
+      {
+        h: 'What this site does not do',
+        p: [
+          'There are no cookies, ours or anyone else’s. No Google Analytics or equivalent. No social pixels. The fonts are served from this domain, not from Google Fonts. There is no embedded map — there is a link to Google Maps, which only opens if you click it. No form sends data to this site: the forms open WhatsApp or your mail app with the message written out, and you send it yourself.',
+        ],
+      },
+      {
+        h: 'Server logs',
+        p: [
+          'The site is hosted on Cloudflare. Like any host, the server technically logs the requests it receives — IP address, page requested, date and time — in order to serve pages and block abuse. Those logs are the host’s responsibility, retained for short periods, and we do not use them to profile anyone.',
+        ],
+      },
+      {
+        h: 'When you write to us',
+        p: [
+          'If you message us on WhatsApp, e-mail us or call, we end up holding your message and your contact details — because that is how we reply. We use them to deal with your request and nothing else: we do not send unsolicited marketing and we do not pass contacts to anyone. We keep what the request needs, and what tax law requires when there is a sale.',
+        ],
+      },
+      {
+        h: 'Your rights',
+        p: [
+          'Under the GDPR you can ask us for access to any data we hold about you, for correction, deletion or restriction of processing, and you can object. Write to us and we will deal with it. If you think we handled it badly, you can complain to the Portuguese data protection authority (CNPD).',
+        ],
+      },
+      {
+        h: 'Controller',
+        p: [],
+      },
+    ],
+    atualizado: 'Last updated',
+  },
+}[lang];
+---
+
+<Base
+  lang={lang}
+  title={C.titulo}
+  description={C.lead}
+  canonicalPath={path('privacidade', lang)}
+  altPath={path('privacidade', outra)}
+>
+  <div class="mx-auto max-w-(--container-page) px-4 py-8 md:px-6 md:py-10">
+    <Migalhas
+      lang={lang}
+      trilho={[
+        { label: lang === 'pt' ? 'Início' : 'Home', href: path('home', lang) },
+        { label: C.titulo },
+      ]}
+    />
+
+    <h1 class="mt-5 max-w-[26ch] text-4xl">{C.titulo}</h1>
+    <p class="mt-5 max-w-[56ch] text-2xl leading-snug">{C.lead}</p>
+
+    <div class="prose mt-10">
+      {
+        C.secoes.map((s) => (
+          <>
+            <h2>{s.h}</h2>
+            {s.p.map((t) => (
+              <p>{t}</p>
+            ))}
+          </>
+        ))
+      }
+      <p>
+        {SITE.name}<br />
+        {SITE.address.street}, {SITE.address.postalCode} {SITE.address.locality}<br />
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a> · <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a>
+      </p>
+      <hr />
+      <p class="text-muted text-sm">{C.atualizado}: 2026-12-11</p>
+    </div>
+  </div>
+</Base>

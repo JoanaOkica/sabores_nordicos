@@ -1,0 +1,33 @@
+---
+import type { Lang } from '../i18n/routes.ts';
+import { linhasHorario, horarioCompacto } from '../lib/horario.ts';
+import { useT } from '../i18n/ui.ts';
+
+interface Props {
+  lang: Lang;
+  /** `compact` for the footer, `full` for /visitar. */
+  variant?: 'compact' | 'full';
+}
+const { lang, variant = 'compact' } = Astro.props;
+const t = useT(lang);
+const linhas = linhasHorario(lang);
+---
+
+<div data-horario={horarioCompacto()}>
+  <dl class={variant === 'full' ? 'text-base' : 'text-sm'}>
+    {
+      linhas.map((l) => (
+        <div class="border-line flex flex-wrap justify-between gap-x-6 border-b py-2 last:border-b-0">
+          <dt>{l.dias}</dt>
+          <dd class={l.horas ? 'tnum' : 'text-muted'}>{l.horas ?? t('hours.closed')}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  {/* Filled in by src/scripts/horario.ts, in Europe/Lisbon time, or left empty. */}
+  <p class="mt-3 hidden items-center gap-2 text-sm" data-horario-estado-slot aria-live="polite">
+    <span class="size-2 shrink-0" data-horario-dot aria-hidden="true"></span>
+    <span data-horario-texto></span>
+  </p>
+</div>

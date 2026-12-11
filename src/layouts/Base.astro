@@ -1,0 +1,61 @@
+---
+/**
+ * The only layout.
+ *
+ * Imports the stylesheet and the two browser scripts once, so every page ships
+ * exactly the same two files and they stay in the HTTP cache across the whole
+ * site. Both scripts are Astro module scripts, which means they are bundled
+ * into external files — there is not one inline <script> in the output, which
+ * is what lets the Content-Security-Policy in public/_headers refuse
+ * 'unsafe-inline' outright.
+ */
+import '../styles/global.css';
+
+import type { Lang } from '../i18n/routes.ts';
+import { useT } from '../i18n/ui.ts';
+import { promocoesAtivas } from '../data/catalogo.ts';
+import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  altPath: string | null;
+  secao?: string | undefined;
+  noindex?: boolean | undefined;
+}
+const { lang, title, description, canonicalPath, altPath, secao, noindex } = Astro.props;
+const t = useT(lang);
+const temPromocoes = promocoesAtivas().length > 0;
+---
+
+<!doctype html>
+<html lang={lang === 'pt' ? 'pt-PT' : 'en'}>
+  <head>
+    <Head
+      lang={lang}
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      altPath={altPath}
+      noindex={noindex}
+    />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a href="#conteudo" class="skip-link">{t('nav.skip')}</a>
+    <Header lang={lang} altPath={altPath} secao={secao} temPromocoes={temPromocoes} />
+    <main id="conteudo" class="flex-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+
+    <script>
+      import '../scripts/lista.ts';
+      import '../scripts/horario.ts';
+    </script>
+  </body>
+</html>
