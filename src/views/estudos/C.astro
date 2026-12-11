@@ -1,0 +1,175 @@
+---
+/** ESTUDO C — "Prateleira". Dense retail: sticky category rail, tight grid. */
+import Shell from '../../layouts/Shell.astro';
+import { SITE } from '../../lib/site.mjs';
+import { CATEGORIAS } from '../../data/categorias.ts';
+import { contarPorCategoria, destaques, produtosDaCategoria, PRODUTOS } from '../../data/catalogo.ts';
+import { RECEITAS } from '../../data/receitas.ts';
+
+const contagem = contarPorCategoria();
+const grelha = [...destaques(), ...produtosDaCategoria('conservas'), ...produtosDaCategoria('molhos')]
+  .filter((p, i, a) => a.findIndex((q) => q.sku === p.sku) === i)
+  .slice(0, 15);
+const receitas = RECEITAS.slice(0, 2);
+---
+
+<Shell title="Estudo C — Prateleira" bodyClass="bg-paper text-ink font-sans">
+  <div class="border-b border-line bg-surface">
+    <div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-1 px-6 py-2 text-xs text-muted">
+      <span>Mercearia nórdica em Parede, Cascais &middot; desde 2021</span>
+      <span class="flex items-center gap-4">
+        <span class="flex items-center gap-1.5 text-stock-in"><span class="size-[7px] rounded-full bg-stock-in"></span>Aberto agora &middot; até às 19:00</span>
+        <a href={`tel:${SITE.phone}`} class="tnum text-ink no-underline">{SITE.phoneDisplay}</a>
+      </span>
+    </div>
+  </div>
+
+  <header class="border-b border-line">
+    <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4">
+      <a href="/" class="font-display text-[1.3125rem] leading-none tracking-[-0.015em] text-ink no-underline">Maravilhas&nbsp;Nórdicas</a>
+      <form class="order-last w-full sm:order-none sm:ml-4 sm:max-w-sm sm:flex-1" role="search">
+        <label class="sr-only" for="q">Procurar no catálogo</label>
+        <input id="q" type="search" placeholder="Procurar: knäckebröd, arenque, alcaçuz…"
+               class="w-full border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus-visible:border-ink" />
+      </form>
+      <nav class="ml-auto flex items-center gap-x-5 text-sm">
+        <a href="/receitas" class="text-ink no-underline hover:text-falun">Receitas</a>
+        <a href="/visitar" class="text-ink no-underline hover:text-falun">Visitar</a>
+        <a href="/lista" class="flex items-center gap-2 bg-ink px-3 py-1.5 text-paper no-underline hover:bg-falun">Lista <span class="tnum text-xs opacity-70">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- practical band -->
+  <section class="bg-falun text-paper">
+    <div class="mx-auto grid max-w-page gap-6 px-6 py-7 lg:grid-cols-[1.4fr_1fr_1fr]">
+      <div>
+        <h1 class="max-w-[26ch] font-display text-[clamp(1.5rem,2.8vw,2rem)] leading-[1.12] tracking-[-0.015em]">
+          {PRODUTOS.length} produtos nórdicos, à venda em Parede. Reserve online, levante na loja.
+        </h1>
+      </div>
+      <dl class="space-y-2 self-center text-sm">
+        <div class="flex gap-3"><dt class="w-16 shrink-0 text-xs opacity-65">Morada</dt><dd>Praceta Fernando Pessoa 19, Loja B<br />2775-024 Parede</dd></div>
+        <div class="flex gap-3"><dt class="w-16 shrink-0 text-xs opacity-65">A pé</dt><dd>7 min da estação de Parede (Linha de Cascais)</dd></div>
+      </dl>
+      <dl class="space-y-2 self-center text-sm">
+        <div class="flex gap-3"><dt class="w-16 shrink-0 text-xs opacity-65">Horário</dt><dd class="tnum">Terça a sábado<br />10:00–14:00 &middot; 15:00–19:00</dd></div>
+        <div class="flex gap-3"><dt class="w-16 shrink-0 text-xs opacity-65">Fechado</dt><dd>Domingo e segunda</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-page px-6">
+    <div class="grid gap-x-10 py-9 lg:grid-cols-[13rem_1fr]">
+      <!-- sticky rail -->
+      <aside class="mb-8 lg:mb-0">
+        <div class="sticky top-6">
+          <h2 class="mb-2 border-b border-ink pb-1.5 text-xs text-muted">Secções</h2>
+          <ul class="mb-6 divide-y divide-line">
+            {CATEGORIAS.map((c) => (
+              <li>
+                <a href={`/loja/${c.slugPt}`} class="flex items-baseline justify-between gap-2 py-[7px] text-sm text-ink no-underline hover:text-falun">
+                  <span>{c.namePt}</span><span class="tnum text-xs text-muted">{contagem[c.id]}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div class="border border-line bg-surface p-3.5">
+            <p class="mb-1.5 font-display text-base">Too Good To Go</p>
+            <p class="text-[0.8125rem] leading-snug text-muted">Cabazes surpresa ao fim do dia, quando sobra stock.</p>
+            <a href="/too-good-to-go" class="mt-2 inline-block border-b border-falun pb-px text-[0.8125rem] text-falun no-underline">Como funciona &rarr;</a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- grid -->
+      <div>
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-ink pb-2">
+          <h2 class="font-display text-xl">Escolhas da casa</h2>
+          <p class="text-xs text-muted">Catálogo atualizado a 11.12.2026 &middot; preços confirmados em loja</p>
+        </div>
+        <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 xl:grid-cols-5">
+          {grelha.map((p) => (
+            <li>
+              <a href={`/produto/${p.sku}`} class="group block no-underline">
+                <span class="slot">
+                  <span class="block max-w-full truncate text-center font-display text-[0.9375rem] leading-tight text-muted">{p.nomeOriginal}</span>
+                  <span class="mt-1 block text-center text-[0.6875rem] text-muted/70">fotografia por publicar</span>
+                </span>
+                <span class="mt-2 block text-[0.8125rem] font-medium leading-snug text-ink group-hover:text-falun">{p.nomeOriginal}</span>
+                <span class="line2 block text-[0.8125rem] leading-snug text-muted">{p.nomePt}</span>
+                <span class="mt-1.5 flex items-center gap-1.5 text-[0.75rem] text-stock-in">
+                  <span class="size-[7px] bg-stock-in" aria-hidden="true"></span>Em loja
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-6"><a href="/loja" class="inline-block border border-ink px-4 py-2 text-sm text-ink no-underline hover:bg-ink hover:text-paper">Ver as {PRODUTOS.length} referências</a></p>
+
+        <!-- differentiated strips, not three identical cards -->
+        <div class="mt-12 space-y-4">
+          <article class="grid gap-4 border border-line sm:grid-cols-[1fr_auto] sm:items-center">
+            <div class="p-5">
+              <h3 class="font-display text-lg">Cabazes à medida</h3>
+              <p class="mt-1 max-w-[62ch] text-sm leading-relaxed text-muted">Diga-nos o orçamento e para quem é. Montamos à mão, com o que está bom nesse dia.</p>
+            </div>
+            <p class="px-5 pb-5 sm:pb-0"><a href="/cabazes" class="inline-block bg-ink px-4 py-2 text-sm text-paper no-underline hover:bg-falun">Pedir cabaz</a></p>
+          </article>
+          {receitas.map((r) => (
+            <article class="grid gap-4 border border-line sm:grid-cols-[1fr_auto] sm:items-center">
+              <div class="p-5">
+                <p class="mb-1 text-xs text-falun">Receita</p>
+                <h3 class="font-display text-lg">{r.tituloPt}</h3>
+                <p class="mt-1 max-w-[62ch] text-sm leading-relaxed text-muted">{r.resumoPt}</p>
+              </div>
+              <p class="px-5 pb-5 sm:pb-0"><a href={`/receitas/${r.slugPt}`} class="inline-block border border-ink px-4 py-2 text-sm text-ink no-underline hover:bg-ink hover:text-paper">Ler</a></p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-line bg-surface">
+    <div class="mx-auto grid max-w-page gap-8 px-6 py-11 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <p class="font-display text-lg">Maravilhas Nórdicas</p>
+        <p class="mt-2 text-sm leading-relaxed text-muted">Praceta Fernando Pessoa 19, Loja B<br />2775-024 Parede, Cascais</p>
+        <a href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer" class="mt-2 inline-block border-b border-falun pb-px text-sm text-falun no-underline">Abrir no mapa &rarr;</a>
+      </div>
+      <div class="text-sm"><p class="mb-2 text-xs text-muted">Horário</p><p class="tnum leading-relaxed">Terça a sábado<br />10:00–14:00<br />15:00–19:00<br /><span class="text-muted">Domingo e segunda: fechado</span></p></div>
+      <div class="text-sm"><p class="mb-2 text-xs text-muted">Contacto</p><p class="tnum leading-relaxed">{SITE.phoneDisplay}<br />{SITE.email}<br />@{SITE.instagram}</p></div>
+      <div class="text-sm"><p class="mb-2 text-xs text-muted">Secções</p>
+        <ul class="columns-2 gap-4">{CATEGORIAS.slice(0, 8).map((c) => <li><a href={`/loja/${c.slugPt}`} class="text-ink no-underline">{c.namePt}</a></li>)}</ul>
+      </div>
+    </div>
+  </footer>
+</Shell>
+
+<style>
+  /* Photograph slot: a quiet, sized placeholder that keeps the grid rhythm.
+     No dashed border — a dashed box reads as broken, a tinted panel reads as
+     "not yet". It is replaced by the real <Image> as photographs arrive. */
+  .slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+    padding: 0.625rem;
+    background: #f2efe8;
+    box-shadow: inset 0 0 0 1px #ddd6c9;
+  }
+  a:hover > .slot { box-shadow: inset 0 0 0 1px #1c1a17; }
+
+  /* Keep the availability line on the same baseline across the row even when
+     a Portuguese name wraps to two lines. */
+  .line2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    min-height: 2.5em;
+  }
+</style>

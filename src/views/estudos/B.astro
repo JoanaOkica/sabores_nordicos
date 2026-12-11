@@ -1,0 +1,194 @@
+---
+/** ESTUDO B — "Montra". Colour-blocked categories; missing photos become typographic tiles. */
+import Shell from '../../layouts/Shell.astro';
+import { SITE } from '../../lib/site.mjs';
+import { CATEGORIAS } from '../../data/categorias.ts';
+import { contarPorCategoria, destaques } from '../../data/catalogo.ts';
+import { RECEITAS } from '../../data/receitas.ts';
+
+const contagem = contarPorCategoria();
+const escolhas = destaques().slice(0, 8);
+const receita = RECEITAS[0]!;
+---
+
+<Shell title="Estudo B — Montra" bodyClass="bg-paper text-ink font-sans">
+  <!-- practical band, reversed -->
+  <div class="bg-ink text-paper">
+    <div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-1 px-6 py-2.5 text-xs">
+      <span>Praceta Fernando Pessoa 19, Loja B &middot; Parede &middot; 7 min a pé da estação</span>
+      <span class="flex items-center gap-4">
+        <span class="tnum">Ter–Sáb 10–14 &middot; 15–19</span>
+        <a href={`tel:${SITE.phone}`} class="text-paper no-underline underline-offset-2 hover:underline">{SITE.phoneDisplay}</a>
+      </span>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-10 border-b border-line bg-paper/95 backdrop-blur-none">
+    <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-8 gap-y-3 px-6 py-3.5">
+      <a href="/" class="font-display text-[1.375rem] leading-none tracking-[-0.015em] text-ink no-underline">Maravilhas Nórdicas</a>
+      <nav class="flex flex-wrap items-center gap-x-5 text-sm">
+        <a href="/loja" class="text-ink no-underline hover:text-falun">Catálogo</a>
+        <a href="/receitas" class="text-ink no-underline hover:text-falun">Receitas</a>
+        <a href="/cabazes" class="text-ink no-underline hover:text-falun">Cabazes</a>
+        <a href="/sobre" class="text-ink no-underline hover:text-falun">A loja</a>
+      </nav>
+      <div class="ml-auto flex items-center gap-4 text-sm">
+        <a href="/lista" class="border border-ink px-3 py-1.5 text-ink no-underline hover:bg-ink hover:text-paper">Reservar</a>
+        <span class="text-xs text-muted">PT&nbsp;/&nbsp;<a href="/en" class="text-muted">EN</a></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- hero -->
+    <section class="mx-auto max-w-page px-6 pt-12 pb-10">
+      <div class="grid items-end gap-8 lg:grid-cols-[1.35fr_1fr]">
+        <div>
+          <p class="mb-4 text-sm text-falun">Desde 2021 &middot; a primeira mercearia nórdica em Portugal</p>
+          <h1 class="max-w-[24ch] font-display text-[clamp(2.1rem,4.6vw,2.75rem)] leading-[1.08] tracking-[-0.02em]">
+            O que se come na Suécia, na Dinamarca, na Noruega, na Finlândia e na Islândia.
+          </h1>
+          <p class="mt-5 max-w-[62ch] text-[0.9375rem] leading-relaxed text-muted">
+            Sessenta e uma referências em onze secções. <i>Knäckebröd</i>, arenque marinado, <i>brunost</i>,
+            alcaçuz salgado, cardamomo. Veja o que temos, faça a sua lista, venha buscar — ou
+            pergunte-nos e encomendamos.
+          </p>
+          <p class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <a href="/loja" class="bg-falun px-5 py-2.5 text-paper no-underline hover:bg-ink">Ver o catálogo</a>
+            <a href="/visitar" class="border-b border-ink pb-px text-ink no-underline">Como chegar à loja &rarr;</a>
+          </p>
+        </div>
+        <div class="bg-surface p-6">
+          <h2 class="mb-4 font-display text-lg">A loja</h2>
+          <dl class="space-y-3.5 text-sm">
+            <div class="flex gap-3"><dt class="w-20 shrink-0 text-xs text-muted">Horário</dt><dd class="tnum">Terça a sábado<br />10:00–14:00 &middot; 15:00–19:00</dd></div>
+            <div class="flex gap-3"><dt class="w-20 shrink-0 text-xs text-muted">Morada</dt><dd>Praceta Fernando Pessoa 19,<br />Loja B &middot; 2775-024 Parede</dd></div>
+            <div class="flex gap-3"><dt class="w-20 shrink-0 text-xs text-muted">Telefone</dt><dd class="tnum">{SITE.phoneDisplay}</dd></div>
+            <div class="flex gap-3"><dt class="w-20 shrink-0 text-xs text-muted">Instagram</dt><dd>@{SITE.instagram}</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- categories as colour blocks -->
+    <section class="mx-auto max-w-page px-6 pb-14">
+      <h2 class="mb-5 flex items-baseline justify-between gap-4 border-b border-line pb-2 font-display text-2xl">
+        Secções <span class="text-xs font-normal text-muted">onze, como na loja</span>
+      </h2>
+      <ul class="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
+        {CATEGORIAS.map((c, i) => (
+          <li class:list={['cat', `cat-${c.id}`, i < 2 ? 'lg:col-span-2 lg:row-span-2' : '']}>
+            <a href={`/loja/${c.slugPt}`} class="flex h-full flex-col justify-between gap-6 p-4">
+              <span class="tnum text-xs opacity-70">{contagem[c.id]}</span>
+              <span>
+                <span class:list={['block font-display leading-[1.1] tracking-[-0.01em]', i < 2 ? 'text-2xl' : 'text-lg']}>{c.namePt}</span>
+                {i < 2 && <span class="mt-2 block max-w-[26ch] text-[0.8125rem] leading-snug opacity-75">{c.blurbPt}</span>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- products: typographic tiles standing in for photography -->
+    <section class="mx-auto max-w-page px-6 pb-14">
+      <h2 class="mb-5 flex items-baseline justify-between gap-4 border-b border-line pb-2 font-display text-2xl">
+        Escolhas da casa <a href="/loja" class="text-xs font-normal text-falun no-underline">ver tudo &rarr;</a>
+      </h2>
+      <ul class="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
+        {escolhas.map((p) => (
+          <li>
+            <a href={`/produto/${p.sku}`} class="group block no-underline">
+              <span class:list={['tile', `cat-${p.categoria}`]}>
+                <span class="font-display text-[clamp(1.1rem,2.1vw,1.5rem)] leading-[1.12] tracking-[-0.01em]">{p.nomeOriginal}</span>
+              </span>
+              <span class="mt-2.5 block text-sm leading-snug text-ink group-hover:text-falun">{p.nomePt}</span>
+              <span class="mt-1 flex items-center gap-2 text-xs text-muted">
+                <span class="size-[7px] bg-stock-in" aria-hidden="true"></span>
+                Normalmente em loja
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- editorial -->
+    <section class="bg-surface">
+      <div class="mx-auto grid max-w-page items-center gap-10 px-6 py-14 lg:grid-cols-[1fr_1fr]">
+        <div>
+          <p class="mb-3 text-xs text-falun">Receita</p>
+          <h2 class="max-w-[22ch] font-display text-[clamp(1.6rem,3vw,2.1rem)] leading-[1.12]">{receita.tituloPt}</h2>
+          <p class="mt-4 max-w-[60ch] text-[0.9375rem] leading-relaxed text-muted">{receita.resumoPt}</p>
+          <p class="tnum mt-4 text-xs text-muted">{receita.tempoPt} &middot; {receita.doses} &middot; {receita.produtos.length} produtos da loja</p>
+          <a href={`/receitas/${receita.slugPt}`} class="mt-5 inline-block border-b border-ink pb-px text-sm text-ink no-underline">Ler a receita &rarr;</a>
+        </div>
+        <ol class="space-y-0 divide-y divide-line border-y border-line">
+          {receita.ingredientesPt.slice(0, 7).map((ing) => (
+            <li class="py-2.5 text-sm text-ink">{ing}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-ink text-paper">
+    <div class="mx-auto grid max-w-page gap-8 px-6 py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <p class="font-display text-xl">Maravilhas Nórdicas</p>
+        <p class="mt-3 text-sm leading-relaxed opacity-70">Praceta Fernando Pessoa 19, Loja B<br />2775-024 Parede, Cascais</p>
+      </div>
+      <div class="text-sm"><p class="mb-2 text-xs opacity-60">Horário</p><p class="tnum leading-relaxed opacity-90">Terça a sábado<br />10:00–14:00<br />15:00–19:00</p></div>
+      <div class="text-sm"><p class="mb-2 text-xs opacity-60">Contacto</p><p class="tnum leading-relaxed opacity-90">{SITE.phoneDisplay}<br />{SITE.email}<br />@{SITE.instagram}</p></div>
+      <div class="text-sm"><p class="mb-2 text-xs opacity-60">Secções</p>
+        <ul class="columns-2 gap-4 opacity-90">
+          {CATEGORIAS.slice(0, 8).map((c) => <li><a href={`/loja/${c.slugPt}`} class="text-paper no-underline">{c.namePt}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </footer>
+</Shell>
+
+<style>
+  /*
+   * Category colours. This is the one departure from the briefing's six-colour
+   * limit: eleven desaturated tones taken from Nordic packaging, used only as
+   * flat blocks — never a gradient, never a glow. If this direction is chosen
+   * the briefing's §9 has to be amended deliberately.
+   */
+  .cat-mercearia    { --c: #7a3b32; }
+  .cat-refrigerados { --c: #27496b; }
+  .cat-congelados   { --c: #45646f; }
+  .cat-temperos     { --c: #8a6a1f; }
+  .cat-conservas    { --c: #3f5f45; }
+  .cat-molhos       { --c: #96553a; }
+  .cat-bebidas      { --c: #2f4f4a; }
+  .cat-snacks       { --c: #6f4a2e; }
+  .cat-casa         { --c: #55504a; }
+  .cat-veggie       { --c: #4c6b3a; }
+  .cat-portugueses  { --c: #843f44; }
+
+  .cat {
+    background: var(--c);
+    min-height: 8.5rem;
+  }
+  .cat a {
+    color: #fbfaf7;
+    text-decoration: none;
+    height: 100%;
+  }
+  .cat:hover { background: color-mix(in oklab, var(--c) 86%, #1c1a17); }
+
+  /* The photograph slot. Until a real photograph exists it is a typographic
+     tile in the category colour, not a dashed empty box. When the photograph
+     arrives it replaces the tile and nothing else in the layout moves. */
+  .tile {
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: 1 / 1;
+    padding: 0.875rem;
+    background: var(--c);
+    color: #fbfaf7;
+  }
+  .tile + * { color: inherit; }
+</style>

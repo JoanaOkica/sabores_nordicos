@@ -1,0 +1,32 @@
+---
+/**
+ * Minimal shell used ONLY by the design studies under /estudos.
+ *
+ * It exists so each study can bring its own header, footer and colour
+ * treatment without inheriting Base.astro's. These pages are noindex and are
+ * not linked from anywhere in the site; they are deleted once a direction is
+ * chosen. See docs/DESIGN.md.
+ */
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  bodyClass?: string | undefined;
+}
+const { title, bodyClass } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class:list={['antialiased', bodyClass]}>
+    <slot />
+  </body>
+</html>

@@ -32,7 +32,7 @@ export default defineConfig({
 
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/lista') && !page.includes('/list'),
+      filter: (page) => !page.includes('/lista') && !page.includes('/list') && !page.includes('/estudos/'),
       changefreq: 'weekly',
     }),
   ],
